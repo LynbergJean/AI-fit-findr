@@ -92,8 +92,8 @@ def test_chat_follows_the_wardrobe_choice(monkeypatch):
         return "ok", conversation_history, state
 
     monkeypatch.setattr(app, "run_agent", fake_agent)
-    _, _, state = app.respond("hi", [], app.EXAMPLE_WARDROBE, {})
-    app.respond("hi", [], app.MY_WARDROBE, state)
+    _, _, state = app.respond("hi", [], app.EXAMPLE_WARDROBE, 3, {})
+    app.respond("hi", [], app.MY_WARDROBE, 3, state)
     assert seen == [10, 0]
 
 

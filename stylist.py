@@ -13,7 +13,23 @@ from llm import LLMError, ask_json
 
 VERDICTS = ("great", "okay", "poor")
 
+# Level: (model temperature, instruction). The instruction does most of the work,
+# so the setting still matters on models that ignore temperature.
+CREATIVITY = {
+    1: (0.3, "Play it safe: classic, familiar combinations and matching neutrals."),
+    2: (0.5, "Stay mostly classic, with one small point of interest per outfit."),
+    3: (0.7, "Balance easy, wearable outfits with a little personality."),
+    4: (1.0, "Be adventurous: mix styles, contrast colors and layer in less obvious ways."),
+    5: (1.3, "Be bold and experimental: unexpected pairings, clashing styles and statement looks, still wearable in public."),
+}
+DEFAULT_CREATIVITY = 3
+
 OUTFIT_JSON = '{"title": "short name for the look", "items": [item numbers], "why": "one or two short sentences"}'
+
+
+def creativity_settings(level) -> tuple[float, str]:
+    """The model temperature and styling instruction for a creativity level from 1 to 5."""
+    return CREATIVITY.get(level, CREATIVITY[DEFAULT_CREATIVITY])
 
 
 def _numbered(items: list[dict]) -> str:
@@ -67,7 +83,7 @@ def _owned_items(wardrobe: dict) -> list[dict]:
     return items
 
 
-def outfits_for_occasion(wardrobe: dict, occasion: str) -> dict:
+def outfits_for_occasion(wardrobe: dict, occasion: str, creativity: int = DEFAULT_CREATIVITY) -> dict:
     """
     Up to three outfits for an occasion, using only owned clothes.
 
@@ -78,6 +94,7 @@ def outfits_for_occasion(wardrobe: dict, occasion: str) -> dict:
     if not occasion.strip():
         raise ValueError("Say what the occasion is.")
 
+    temperature, style = creativity_settings(creativity)
     reply = ask_json([f"""You are a personal stylist. Put together up to 3 different outfits for this occasion:
 {occasion.strip()}
 
@@ -89,9 +106,10 @@ Return JSON in exactly this shape:
 
 Rules:
 - Each outfit must be wearable as a whole: a top and bottom (or a dress or jumpsuit), plus shoes if there are any.
-- Respect the dress code, weather and setting the occasion implies.
+- Creativity: {style}
+- Whatever the creativity, respect the dress code, weather and setting the occasion implies.
 - Give fewer outfits rather than unsuitable ones.
-- "missing" is one short sentence on what the wardrobe lacks for this occasion, or "" if nothing."""])
+- "missing" is one short sentence on what the wardrobe lacks for this occasion, or "" if nothing."""], temperature=temperature)
 
     result = {
         "outfits": _outfits(items, reply.get("outfits"), min_items=2),
@@ -102,7 +120,12 @@ Rules:
     return result
 
 
-def check_new_item(wardrobe: dict, photo: Image.Image | None = None, description: str = "") -> dict:
+def check_new_item(
+    wardrobe: dict,
+    photo: Image.Image | None = None,
+    description: str = "",
+    creativity: int = DEFAULT_CREATIVITY,
+) -> dict:
     """
     Judge how well an item the user might buy goes with what they own.
 
@@ -124,6 +147,7 @@ def check_new_item(wardrobe: dict, photo: Image.Image | None = None, description
     else:
         new_item = f"The new item: {description}"
 
+    temperature, style = creativity_settings(creativity)
     prompt = f"""You are an honest personal stylist. The user is thinking of buying something and wants to know if it goes with the clothes they own.
 {new_item}
 
@@ -136,10 +160,11 @@ Return JSON in exactly this shape:
 Rules:
 - "great" means it makes several good outfits with this wardrobe, "okay" means one or two, "poor" means it is hard to wear with these clothes.
 - Don't talk the user into buying it. Judge only how it works with this wardrobe.
+- Creativity for the outfits only, not the verdict: {style}
 - "outfits" has up to 3 looks. "items" lists only the wardrobe numbers to wear with the new item.
 - "similar" lists wardrobe items so close to the new item that buying it adds little. Use [] if none."""
 
-    reply = ask_json([prompt] if photo is None else [prompt, photo])
+    reply = ask_json([prompt] if photo is None else [prompt, photo], temperature=temperature)
     verdict = _text(reply.get("verdict")).lower()
     if verdict not in VERDICTS:
         raise LLMError("Gemini didn't return a usable answer. Please try again.")

@@ -15,7 +15,7 @@ import gradio as gr
 from agent import run_agent
 from cards import new_item_html, occasion_html, wardrobe_html
 from embeddings import build_index
-from stylist import check_new_item, outfits_for_occasion
+from stylist import CREATIVITY, DEFAULT_CREATIVITY, check_new_item, outfits_for_occasion
 from utils.data_loader import get_example_wardrobe
 from vision import CATEGORIES, open_photo
 from wardrobe import add_photo, load_wardrobe, remove_item, update_item
@@ -50,17 +50,18 @@ def show_errors():
 
 # ── What to wear tab ──────────────────────────────────────────────────────────
 
-def on_occasion(occasion: str, wardrobe_choice: str) -> str:
+def on_occasion(occasion: str, wardrobe_choice: str, creativity: int) -> str:
     with show_errors():
-        return occasion_html(outfits_for_occasion(get_wardrobe(wardrobe_choice), occasion))
+        return occasion_html(outfits_for_occasion(get_wardrobe(wardrobe_choice), occasion, creativity))
 
 
 # ── Check a new item tab ──────────────────────────────────────────────────────
 
-def on_check_item(photo_path: str | None, description: str, wardrobe_choice: str) -> str:
+def on_check_item(photo_path: str | None, description: str, wardrobe_choice: str, creativity: int) -> str:
     with show_errors():
         photo = open_photo(photo_path) if photo_path else None
-        return new_item_html(check_new_item(get_wardrobe(wardrobe_choice), photo, description))
+        result = check_new_item(get_wardrobe(wardrobe_choice), photo, description, creativity)
+        return new_item_html(result)
 
 
 # ── My wardrobe tab ───────────────────────────────────────────────────────────
@@ -123,13 +124,14 @@ def on_remove_item(item_id):
 
 # ── Chat tab ──────────────────────────────────────────────────────────────────
 
-def respond(user_message: str, chat_history: list, wardrobe_choice: str, agent_state: dict):
+def respond(user_message: str, chat_history: list, wardrobe_choice: str, creativity: int, agent_state: dict):
     """Handle a user message and return the updated chat."""
     if not user_message.strip():
         return "", chat_history, agent_state
 
     # Read it every time, so newly added clothes and a changed choice both count
     agent_state["wardrobe"] = get_wardrobe(wardrobe_choice)
+    agent_state["creativity"] = creativity
 
     # Get conversation history from state
     conversation_history = agent_state.get("conversation_history", [])
@@ -165,6 +167,11 @@ Find secondhand pieces and get outfit ideas from the clothes you already own.
                 choices=[MY_WARDROBE, EXAMPLE_WARDROBE],
                 value=EXAMPLE_WARDROBE,
                 label="Style with",
+            )
+            creativity = gr.Slider(
+                minimum=min(CREATIVITY), maximum=max(CREATIVITY), step=1, value=DEFAULT_CREATIVITY,
+                label="Creativity",
+                info="1 is safe and classic, 5 is bold and experimental",
             )
 
         with gr.Tabs():
@@ -245,25 +252,25 @@ Find secondhand pieces and get outfit ideas from the clothes you already own.
         # Event handlers
         send_btn.click(
             fn=respond,
-            inputs=[msg, chatbot, wardrobe_choice, agent_state],
+            inputs=[msg, chatbot, wardrobe_choice, creativity, agent_state],
             outputs=[msg, chatbot, agent_state],
         )
         msg.submit(
             fn=respond,
-            inputs=[msg, chatbot, wardrobe_choice, agent_state],
+            inputs=[msg, chatbot, wardrobe_choice, creativity, agent_state],
             outputs=[msg, chatbot, agent_state],
         )
 
         gr.on(
             triggers=[occasion_btn.click, occasion.submit],
             fn=on_occasion,
-            inputs=[occasion, wardrobe_choice],
+            inputs=[occasion, wardrobe_choice, creativity],
             outputs=occasion_result,
         )
 
         check_btn.click(
             fn=on_check_item,
-            inputs=[new_photo, new_description, wardrobe_choice],
+            inputs=[new_photo, new_description, wardrobe_choice, creativity],
             outputs=check_result,
         )
 

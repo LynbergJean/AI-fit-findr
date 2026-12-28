@@ -79,6 +79,10 @@ In the **What to wear** tab, describe an occasion ("outdoor wedding in October, 
 
 In the **Check a new item** tab, add a photo or description of something you might buy. You get a verdict on how well it pairs with the chosen wardrobe, outfits to wear it with, and a warning if you already own something similar. You can also ask in the chat by describing the item.
 
+## Creativity
+
+The **Creativity** slider applies to every outfit idea, in the tabs and the chat. 1 keeps to safe, classic combinations and 5 goes for bold, unexpected ones. It never changes the dress code for an occasion or the verdict on a new item.
+
 ## Tests
 
 ```bash
