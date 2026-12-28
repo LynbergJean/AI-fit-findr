@@ -107,3 +107,26 @@ def new_item_html(result: dict) -> str:
     if result["outfits"]:
         html += '<h2 style="margin:24px 0 0;">Wear it with</h2>' + outfits_html(result["outfits"])
     return html
+
+
+CLOSENESS_TEXT = {"close": "Close match", "similar": "Similar", "stand-in": "Stand-in"}
+
+
+def inspiration_html(result: dict) -> str:
+    """Each piece of an inspiration photo next to the owned item that stands in for it."""
+    html = f'<p style="margin:12px 0;">{escape(result["summary"])}</p>'
+    for piece in result["pieces"]:
+        if piece["match"]:
+            card, label = item_card(piece["match"]), CLOSENESS_TEXT[piece["closeness"]]
+        else:
+            card, label = f'<div style="{_CARD}{_NO_PICTURE}">Nothing like it</div>', "Not in your wardrobe"
+        html += (
+            '<div style="display:flex;gap:16px;align-items:center;margin-bottom:12px;">'
+            f'<div style="flex:0 0 150px;">{card}</div>'
+            f'<div><div style="font-weight:600;">{escape(piece["wanted"])}</div>'
+            f"<div>{label}</div>"
+            f'<div style="color:var(--body-text-color-subdued);">{escape(piece["note"])}</div></div></div>'
+        )
+    if result["tip"]:
+        html += f'<p><strong>Tip:</strong> {escape(result["tip"])}</p>'
+    return html
