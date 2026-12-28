@@ -73,3 +73,31 @@ def test_chat_can_plan_for_an_occasion(replies):
     replies({"outfits": [{"title": "Easy", "items": [1, 3], "why": "Works."}], "missing": "A blazer"})
     out = agent._execute_tool("outfits_for_occasion", {"occasion": "brunch"}, {"wardrobe": WARDROBE})
     assert "White ribbed tank top" in out and "A blazer" in out
+
+
+def test_new_item_photo_is_sent_and_matched(replies, photo):
+    sent = replies({
+        "name": "Burgundy loafers", "verdict": "Great", "reason": "Goes with your neutrals.",
+        "outfits": [{"title": "Smart", "items": [2], "why": "Warm tones."}], "similar": [8, 77],
+    })
+    html = app.on_check_item(photo, "the shoes", app.EXAMPLE_WARDROBE)
+
+    prompt, image = sent[0]["parts"]
+    assert "the shoes" in prompt and image.size == (400, 200)
+    for text in ("Pairs well", "Burgundy loafers", "Wide-leg khaki trousers", "already own", "Black combat boots"):
+        assert text in html
+
+
+def test_new_item_can_be_described_in_chat(replies):
+    sent = replies({"name": "Loafers", "verdict": "poor", "reason": "Too formal."})
+    out = agent._execute_tool("check_new_item", {"description": "loafers"}, {"wardrobe": WARDROBE})
+    assert out == "Loafers: poor match. Too formal."
+    assert len(sent[0]["parts"]) == 1
+
+
+def test_new_item_needs_input_and_a_clear_verdict(replies):
+    replies({"verdict": "maybe"})
+    with pytest.raises(ValueError, match="photo"):
+        stylist.check_new_item(WARDROBE)
+    with pytest.raises(LLMError):
+        stylist.check_new_item(WARDROBE, description="loafers")

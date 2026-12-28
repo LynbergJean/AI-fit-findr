@@ -10,7 +10,7 @@ import json
 import re
 
 from llm import get_model
-from stylist import outfits_for_occasion
+from stylist import check_new_item, outfits_for_occasion
 from tools import search_listings, suggest_outfit, create_fit_card
 from utils.data_loader import get_example_wardrobe
 
@@ -37,6 +37,10 @@ You have access to these tools:
    - Puts together outfits for an occasion using only clothes the user already owns
    - occasion: what the user is dressing for, including any dress code, weather or setting they gave
 
+5. check_new_item(description)
+   - Says how well an item the user might buy goes with the clothes they already own
+   - description: the item, with color, material and style if known
+
 To use a tool, respond with EXACTLY this format:
 TOOL: tool_name
 ARGS: {"param": "value"}
@@ -48,6 +52,7 @@ Rules:
 - If the user asks to find/search for something, use search_listings
 - If they ask to style an item from the search results, use suggest_outfit
 - If they ask what to wear for an occasion, use outfits_for_occasion
+- If they ask whether something they might buy goes with their wardrobe, use check_new_item
 - If they want a caption/fit card, use create_fit_card
 - If they say "show me more" or "other options", call search_listings again with top_k increased or adjusted query
 - If they refine ("what about in black?", "cheaper options"), modify the previous search params
@@ -71,6 +76,13 @@ def _parse_tool_call(text: str) -> tuple[str | None, dict | None]:
         except json.JSONDecodeError:
             return None, None
     return None, None
+
+
+def _outfit_lines(outfits: list[dict]) -> list[str]:
+    return [
+        f"{outfit['title']}: {', '.join(i['name'] for i in outfit['items'])}. {outfit['why']}"
+        for outfit in outfits
+    ]
 
 
 def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
@@ -126,13 +138,17 @@ def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
 
         elif tool_name == "outfits_for_occasion":
             result = outfits_for_occasion(state["wardrobe"], args.get("occasion", ""))
-            lines = [
-                f"{outfit['title']}: {', '.join(i['name'] for i in outfit['items'])}. {outfit['why']}"
-                for outfit in result["outfits"]
-            ]
+            lines = _outfit_lines(result["outfits"])
             if result["missing"]:
                 lines.append(f"Missing from the wardrobe: {result['missing']}")
             return "Outfits from the user's wardrobe:\n" + "\n".join(lines)
+
+        elif tool_name == "check_new_item":
+            result = check_new_item(state["wardrobe"], description=args.get("description", ""))
+            lines = [f"{result['name']}: {result['verdict']} match. {result['reason']}"]
+            if result["similar"]:
+                lines.append("Similar items already owned: " + ", ".join(i["name"] for i in result["similar"]))
+            return "\n".join(lines + _outfit_lines(result["outfits"]))
 
         else:
             return f"Unknown tool: {tool_name}"

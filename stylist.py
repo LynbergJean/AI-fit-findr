@@ -7,7 +7,11 @@ Wardrobe items are numbered in each prompt and the model answers with those
 numbers, so every suggestion can be checked against the real wardrobe.
 """
 
+from PIL import Image
+
 from llm import LLMError, ask_json
+
+VERDICTS = ("great", "okay", "poor")
 
 OUTFIT_JSON = '{"title": "short name for the look", "items": [item numbers], "why": "one or two short sentences"}'
 
@@ -96,3 +100,53 @@ Rules:
     if not result["outfits"] and not result["missing"]:
         raise LLMError("No outfit came back for that. Try describing the occasion differently.")
     return result
+
+
+def check_new_item(wardrobe: dict, photo: Image.Image | None = None, description: str = "") -> dict:
+    """
+    Judge how well an item the user might buy goes with what they own.
+
+    Returns {"name", "verdict", "reason", "outfits", "similar"}. "verdict" is one
+    of VERDICTS, each outfit lists the owned clothes to wear with the new item,
+    and "similar" lists owned items that already do the same job.
+    """
+    items = _owned_items(wardrobe)
+    description = description.strip()
+    if photo is None and not description:
+        raise ValueError("Add a photo of the item, or describe it.")
+
+    if photo is not None:
+        new_item = "The new item is in the attached photo."
+        if description:
+            new_item += f" The user says about it: {description}"
+        else:
+            new_item += " If the photo shows several pieces, judge the most prominent one."
+    else:
+        new_item = f"The new item: {description}"
+
+    prompt = f"""You are an honest personal stylist. The user is thinking of buying something and wants to know if it goes with the clothes they own.
+{new_item}
+
+Their wardrobe:
+{_numbered(items)}
+
+Return JSON in exactly this shape:
+{{"name": "short description of the new item", "verdict": "great, okay or poor", "reason": "one or two short sentences", "outfits": [{OUTFIT_JSON}], "similar": [item numbers]}}
+
+Rules:
+- "great" means it makes several good outfits with this wardrobe, "okay" means one or two, "poor" means it is hard to wear with these clothes.
+- Don't talk the user into buying it. Judge only how it works with this wardrobe.
+- "outfits" has up to 3 looks. "items" lists only the wardrobe numbers to wear with the new item.
+- "similar" lists wardrobe items so close to the new item that buying it adds little. Use [] if none."""
+
+    reply = ask_json([prompt] if photo is None else [prompt, photo])
+    verdict = _text(reply.get("verdict")).lower()
+    if verdict not in VERDICTS:
+        raise LLMError("Gemini didn't return a usable answer. Please try again.")
+    return {
+        "name": _text(reply.get("name")) or description or "This item",
+        "verdict": verdict,
+        "reason": _text(reply.get("reason")),
+        "outfits": _outfits(items, reply.get("outfits"), min_items=1),
+        "similar": _pick(items, reply.get("similar")),
+    }

@@ -13,11 +13,11 @@ from contextlib import contextmanager
 import gradio as gr
 
 from agent import run_agent
-from cards import occasion_html, wardrobe_html
+from cards import new_item_html, occasion_html, wardrobe_html
 from embeddings import build_index
-from stylist import outfits_for_occasion
+from stylist import check_new_item, outfits_for_occasion
 from utils.data_loader import get_example_wardrobe
-from vision import CATEGORIES
+from vision import CATEGORIES, open_photo
 from wardrobe import add_photo, load_wardrobe, remove_item, update_item
 
 MY_WARDROBE = "My wardrobe"
@@ -53,6 +53,14 @@ def show_errors():
 def on_occasion(occasion: str, wardrobe_choice: str) -> str:
     with show_errors():
         return occasion_html(outfits_for_occasion(get_wardrobe(wardrobe_choice), occasion))
+
+
+# ── Check a new item tab ──────────────────────────────────────────────────────
+
+def on_check_item(photo_path: str | None, description: str, wardrobe_choice: str) -> str:
+    with show_errors():
+        photo = open_photo(photo_path) if photo_path else None
+        return new_item_html(check_new_item(get_wardrobe(wardrobe_choice), photo, description))
 
 
 # ── My wardrobe tab ───────────────────────────────────────────────────────────
@@ -200,6 +208,18 @@ Find secondhand pieces and get outfit ideas from the clothes you already own.
                 occasion_btn = gr.Button("Get outfit ideas", variant="primary")
                 occasion_result = gr.HTML()
 
+            with gr.Tab("Check a new item"):
+                gr.Markdown("Thinking of buying something? See if it goes with what you own.")
+                with gr.Row():
+                    new_photo = gr.Image(label="Photo of the item", type="filepath", height=280)
+                    new_description = gr.Textbox(
+                        label="Or describe it (you can do both)",
+                        placeholder="e.g. Burgundy suede loafers",
+                        lines=3,
+                    )
+                check_btn = gr.Button("Will it pair well?", variant="primary")
+                check_result = gr.HTML()
+
             with gr.Tab("My wardrobe"):
                 gr.Markdown(
                     "Add photos of your clothes. One photo can show several pieces. "
@@ -239,6 +259,12 @@ Find secondhand pieces and get outfit ideas from the clothes you already own.
             fn=on_occasion,
             inputs=[occasion, wardrobe_choice],
             outputs=occasion_result,
+        )
+
+        check_btn.click(
+            fn=on_check_item,
+            inputs=[new_photo, new_description, wardrobe_choice],
+            outputs=check_result,
         )
 
         demo.load(fn=on_load, outputs=[wardrobe_choice, wardrobe_view, item_picker])
