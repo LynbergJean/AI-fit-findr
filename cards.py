@@ -1,0 +1,73 @@
+"""
+cards.py
+
+HTML picture cards for wardrobe items. Photos are embedded in the page as small
+thumbnails, so the wardrobe folder never has to be served over the web.
+"""
+
+import base64
+import io
+import os
+from functools import lru_cache
+from html import escape
+
+from PIL import Image
+
+from wardrobe import photo_path
+
+THUMB_SIDE = 320
+
+_GRID = "display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;"
+_CARD = (
+    "border:1px solid var(--border-color-primary);border-radius:10px;overflow:hidden;"
+    "background:var(--background-fill-primary);"
+)
+_PICTURE = "display:block;width:100%;height:150px;object-fit:cover;"
+_NO_PICTURE = (
+    "display:flex;align-items:center;justify-content:center;height:150px;"
+    "background:var(--background-fill-secondary);color:var(--body-text-color-subdued);"
+)
+
+
+@lru_cache(maxsize=512)
+def _thumbnail(path: str, _modified: float) -> str:
+    with Image.open(path) as photo:
+        icc_profile = photo.info.get("icc_profile")
+        photo.thumbnail((THUMB_SIDE, THUMB_SIDE))
+        buffer = io.BytesIO()
+        photo.save(buffer, format="JPEG", quality=80, icc_profile=icc_profile)
+    return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
+
+
+def item_card(item: dict) -> str:
+    path = photo_path(item)
+    if path:
+        source = _thumbnail(path, os.path.getmtime(path))
+        picture = f'<img src="{source}" alt="{escape(item["name"])}" style="{_PICTURE}">'
+    else:
+        picture = f'<div style="{_NO_PICTURE}">{escape(item["category"])}</div>'
+    colors = escape(", ".join(item.get("colors") or []))
+    return (
+        f'<div style="{_CARD}">{picture}<div style="padding:8px 10px;">'
+        f'<div style="font-weight:600;line-height:1.3;">{escape(item["name"])}</div>'
+        f'<div style="font-size:0.85em;color:var(--body-text-color-subdued);">{colors}</div>'
+        "</div></div>"
+    )
+
+
+def item_grid(items: list[dict]) -> str:
+    return f'<div style="{_GRID}">{"".join(item_card(i) for i in items)}</div>'
+
+
+def wardrobe_html(wardrobe: dict) -> str:
+    """The whole wardrobe, grouped by category."""
+    items = wardrobe["items"]
+    if not items:
+        return "<p>Your wardrobe is empty. Add some photos to get started.</p>"
+    groups: dict[str, list[dict]] = {}
+    for item in items:
+        groups.setdefault(item["category"], []).append(item)
+    return "".join(
+        f'<h3 style="margin:16px 0 8px;">{escape(category.title())} ({len(group)})</h3>{item_grid(group)}'
+        for category, group in sorted(groups.items())
+    )

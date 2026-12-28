@@ -10,25 +10,8 @@ Tools:
     create_fit_card(outfit, new_item)               → str
 """
 
-import os
-
-from dotenv import load_dotenv
-import google.generativeai as genai
-
 from embeddings import semantic_search
-
-load_dotenv()
-
-
-def _get_model(temperature=0.7):
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY not set. Add it to .env.")
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel(
-        "gemini-2.5-flash",
-        generation_config=genai.GenerationConfig(temperature=temperature, max_output_tokens=300),
-    )
+from llm import get_model
 
 
 # ── Tool 1: search_listings (semantic) ────────────────────────────────────────
@@ -51,7 +34,7 @@ def suggest_outfit(new_item: dict, wardrobe: dict) -> str:
     """
     Suggest 1-2 outfits pairing the item with the user's wardrobe.
     """
-    model = _get_model(temperature=0.7)
+    model = get_model(temperature=0.7)
 
     item_desc = (
         f"{new_item['title']} — {new_item['description']} "
@@ -90,7 +73,7 @@ def create_fit_card(outfit: str, new_item: dict) -> str:
     if not outfit or not outfit.strip():
         return "Could not generate a fit card — no outfit suggestion provided."
 
-    model = _get_model(temperature=0.9)
+    model = get_model(temperature=0.9)
 
     prompt = (
         f"Write a 1 sentence Instagram/TikTok caption for this thrifted outfit.\n\n"

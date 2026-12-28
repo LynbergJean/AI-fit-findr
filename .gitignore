@@ -14,3 +14,6 @@ env/
 
 # macOS
 .DS_Store
+
+# The user's own wardrobe photos
+data/my_wardrobe/

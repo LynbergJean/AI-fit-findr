@@ -7,16 +7,11 @@ or no tools at all based on the context of the convo.
 """
 
 import json
-import os
 import re
 
-from dotenv import load_dotenv
-import google.generativeai as genai
-
+from llm import get_model
 from tools import search_listings, suggest_outfit, create_fit_card
 from utils.data_loader import get_example_wardrobe
-
-load_dotenv()
 
 SYSTEM_PROMPT = """You are FitFindr, a secondhand fashion shopping assistant. You help users find thrifted clothing and style outfits.
 
@@ -56,17 +51,6 @@ Rules:
 """
 
 MAX_REACT_STEPS = 6
-
-
-def _get_model():
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        raise ValueError("GEMINI_API_KEY not set.")
-    genai.configure(api_key=api_key)
-    return genai.GenerativeModel(
-        "gemini-2.5-flash",
-        generation_config=genai.GenerationConfig(temperature=0.3, max_output_tokens=500),
-    )
 
 
 def _parse_tool_call(text: str) -> tuple[str | None, dict | None]:
@@ -153,7 +137,7 @@ def run_agent(user_message: str, conversation_history: list[dict], state: dict) 
     Returns:
         (agent_response, updated_history, updated_state)
     """
-    model = _get_model()
+    model = get_model(temperature=0.3)
 
     # Add user message to history
     conversation_history.append({"role": "user", "content": user_message})

@@ -7,11 +7,19 @@ Run with:
     python app.py
 """
 
+import os
+
 import gradio as gr
 
 from agent import run_agent
+from cards import wardrobe_html
 from embeddings import build_index
-from utils.data_loader import get_example_wardrobe, get_empty_wardrobe
+from utils.data_loader import get_example_wardrobe
+from vision import CATEGORIES
+from wardrobe import add_photo, load_wardrobe, remove_item, update_item
+
+MY_WARDROBE = "My wardrobe"
+EXAMPLE_WARDROBE = "Example wardrobe"
 
 
 def initialize():
@@ -23,17 +31,79 @@ def initialize():
         print(f"Index build failed: {e}. Search may not work.")
 
 
+def get_wardrobe(choice: str) -> dict:
+    return load_wardrobe() if choice == MY_WARDROBE else get_example_wardrobe()
+
+
+# ── My wardrobe tab ───────────────────────────────────────────────────────────
+
+def refresh_wardrobe(selected: str | None = None):
+    """Current wardrobe cards and the item picker."""
+    wardrobe = load_wardrobe()
+    choices = [(item["name"], item["id"]) for item in wardrobe["items"]]
+    if selected not in [item_id for _, item_id in choices]:
+        selected = None
+    return wardrobe_html(wardrobe), gr.update(choices=choices, value=selected)
+
+
+def on_load():
+    """Start on the user's own wardrobe once it has something in it."""
+    has_items = bool(load_wardrobe()["items"])
+    return (MY_WARDROBE if has_items else EXAMPLE_WARDROBE, *refresh_wardrobe())
+
+
+def on_add_photos(paths: list[str] | None, wardrobe_choice: str, progress=gr.Progress()):
+    if not paths:
+        raise gr.Error("Choose at least one photo first.")
+    added, problems = [], []
+    for path in progress.tqdm(paths, desc="Looking at your photos"):
+        try:
+            added += add_photo(path)
+        except Exception as e:  # keep going, so one bad photo doesn't lose the rest
+            problems.append(f"- **{os.path.basename(path)}**: {e}")
+
+    lines = []
+    if added:
+        wardrobe_choice = MY_WARDROBE
+        lines.append(f"Added {len(added)}: " + ", ".join(item["name"] for item in added) + ".")
+    if problems:
+        lines.append("Couldn't add:\n" + "\n".join(problems))
+    return (None, "\n\n".join(lines), wardrobe_choice, *refresh_wardrobe())
+
+
+def on_select_item(item_id: str | None):
+    item = next((i for i in load_wardrobe()["items"] if i["id"] == item_id), None)
+    if item is None:
+        return "", None, "", ""
+    return item["name"], item["category"], ", ".join(item["colors"]), ", ".join(item["style_tags"])
+
+
+def on_save_item(item_id, name, category, colors, style_tags):
+    if not item_id:
+        raise gr.Error("Pick an item first.")
+    try:
+        update_item(item_id, name, category, colors, style_tags)
+    except ValueError as e:
+        raise gr.Error(str(e))
+    return refresh_wardrobe(item_id)
+
+
+def on_remove_item(item_id):
+    if not item_id:
+        raise gr.Error("Pick an item first.")
+    remove_item(item_id)
+    return refresh_wardrobe()
+
+
+# ── Chat tab ──────────────────────────────────────────────────────────────────
+
 def respond(user_message: str, chat_history: list, wardrobe_choice: str, agent_state: dict):
     """Handle a user message and return the updated chat."""
     if not user_message.strip():
         return "", chat_history, agent_state
 
-    # Set wardrobe in state
-    if "wardrobe" not in agent_state:
-        agent_state["wardrobe"] = (
-            get_example_wardrobe() if wardrobe_choice == "Example wardrobe"
-            else get_empty_wardrobe()
-        )
+    # Read it every time, so newly added clothes and a changed choice both count
+    agent_state["wardrobe"] = get_wardrobe(wardrobe_choice)
 
     # Get conversation history from state
     conversation_history = agent_state.get("conversation_history", [])
@@ -59,41 +129,67 @@ def build_interface():
     with gr.Blocks(title="FitFindr", theme=gr.themes.Soft()) as demo:
         gr.Markdown("""
 # FitFindr 🛍️
-Find secondhand pieces and get outfit ideas. Ask follow-up questions to refine results.
-
-**Try:** "Find me a cozy fall layer under $40" → "Can you style that with my wardrobe?" → "Give me a caption for it"
+Find secondhand pieces and get outfit ideas from the clothes you already own.
         """)
 
         agent_state = gr.State({})
 
         with gr.Row():
             wardrobe_choice = gr.Radio(
-                choices=["Example wardrobe", "Empty wardrobe (new user)"],
-                value="Example wardrobe",
-                label="Wardrobe",
+                choices=[MY_WARDROBE, EXAMPLE_WARDROBE],
+                value=EXAMPLE_WARDROBE,
+                label="Style with",
             )
 
-        chatbot = gr.Chatbot(label="FitFindr", height=500)
+        with gr.Tabs():
+            with gr.Tab("Find & chat"):
+                gr.Markdown(
+                    '**Try:** "Find me a cozy fall layer under $40" → '
+                    '"Can you style that with my wardrobe?" → "Give me a caption for it"'
+                )
+                chatbot = gr.Chatbot(label="FitFindr", height=500)
 
-        with gr.Row():
-            msg = gr.Textbox(
-                label="Message",
-                placeholder="e.g. Find me a vintage graphic tee under $30...",
-                scale=4,
-            )
-            send_btn = gr.Button("Send", variant="primary", scale=1)
+                with gr.Row():
+                    msg = gr.Textbox(
+                        label="Message",
+                        placeholder="e.g. Find me a vintage graphic tee under $30...",
+                        scale=4,
+                    )
+                    send_btn = gr.Button("Send", variant="primary", scale=1)
 
-        gr.Examples(
-            examples=[
-                "Find me a cozy fall layer under $40",
-                "Looking for vintage graphic tees",
-                "I need black combat boots",
-                "Something cottagecore for summer",
-                "90s streetwear vibes, size M",
-            ],
-            inputs=msg,
-            label="Try these",
-        )
+                gr.Examples(
+                    examples=[
+                        "Find me a cozy fall layer under $40",
+                        "Looking for vintage graphic tees",
+                        "I need black combat boots",
+                        "Something cottagecore for summer",
+                        "90s streetwear vibes, size M",
+                    ],
+                    inputs=msg,
+                    label="Try these",
+                )
+
+            with gr.Tab("My wardrobe"):
+                gr.Markdown(
+                    "Add photos of your clothes. One photo can show several pieces. "
+                    "Photos are sent to Google Gemini to be identified, and saved on this computer."
+                )
+                photos = gr.File(
+                    label="Wardrobe photos", file_count="multiple", file_types=["image"], type="filepath",
+                )
+                add_btn = gr.Button("Add to my wardrobe", variant="primary")
+                add_status = gr.Markdown()
+                wardrobe_view = gr.HTML()
+
+                with gr.Accordion("Fix or remove an item", open=False):
+                    item_picker = gr.Dropdown(label="Item", choices=[])
+                    item_name = gr.Textbox(label="Name")
+                    item_category = gr.Dropdown(label="Category", choices=list(CATEGORIES), value=None)
+                    item_colors = gr.Textbox(label="Colors", placeholder="black, white")
+                    item_tags = gr.Textbox(label="Style tags", placeholder="minimal, streetwear")
+                    with gr.Row():
+                        save_btn = gr.Button("Save changes")
+                        remove_btn = gr.Button("Remove from wardrobe", variant="stop")
 
         # Event handlers
         send_btn.click(
@@ -105,6 +201,26 @@ Find secondhand pieces and get outfit ideas. Ask follow-up questions to refine r
             fn=respond,
             inputs=[msg, chatbot, wardrobe_choice, agent_state],
             outputs=[msg, chatbot, agent_state],
+        )
+
+        demo.load(fn=on_load, outputs=[wardrobe_choice, wardrobe_view, item_picker])
+        add_btn.click(
+            fn=on_add_photos,
+            inputs=[photos, wardrobe_choice],
+            outputs=[photos, add_status, wardrobe_choice, wardrobe_view, item_picker],
+        )
+        item_picker.change(
+            fn=on_select_item,
+            inputs=item_picker,
+            outputs=[item_name, item_category, item_colors, item_tags],
+        )
+        save_btn.click(
+            fn=on_save_item,
+            inputs=[item_picker, item_name, item_category, item_colors, item_tags],
+            outputs=[wardrobe_view, item_picker],
+        )
+        remove_btn.click(
+            fn=on_remove_item, inputs=item_picker, outputs=[wardrobe_view, item_picker],
         )
 
     return demo

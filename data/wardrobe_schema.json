@@ -9,7 +9,8 @@
         "category": "string — one of: tops, bottoms, outerwear, shoes, accessories",
         "colors": ["string — list of colors this item contains"],
         "style_tags": ["string — list of style descriptors"],
-        "notes": "string (optional) — any notes about fit, how the user styles it, etc."
+        "notes": "string (optional) — any notes about fit, how the user styles it, etc.",
+        "photo": "string (optional) — file name of the item's photo in the wardrobe folder"
       }
     ]
   },
