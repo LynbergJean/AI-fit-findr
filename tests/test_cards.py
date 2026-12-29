@@ -59,7 +59,7 @@ def test_finds_column_has_an_empty_state_and_a_count():
 def test_empty_wardrobe_shows_the_example_one():
     example = {"items": [{"id": "w_1", "name": "Black jeans", "category": "bottoms", "colors": ["black"]}]}
     html = cards.wardrobe_html({"items": []}, example)
-    assert "Your wardrobe is empty" in html and "Black jeans" in html
+    assert "Your closet is empty" in html and "Black jeans" in html
     assert "Black jeans" not in cards.wardrobe_html({"items": []})
 
 

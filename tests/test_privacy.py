@@ -43,9 +43,9 @@ def test_each_visitor_gets_their_own_folder(folders):
 def test_one_visitors_clothes_never_reach_another(folders, photo):
     mine, theirs = folders(), folders()
     wardrobe.add_photo(photo, mine)
-    assert len(app.get_wardrobe(app.MY_WARDROBE, mine)["items"]) == 1
-    assert app.get_wardrobe(app.MY_WARDROBE, theirs)["items"] == []
-    assert "Navy tee" not in app.refresh_wardrobe(theirs)[0]
+    assert len(app.current_closet(mine)[0]["items"]) == 1
+    assert app.own_closet(theirs)["items"] == [] and app.current_closet(theirs)[1] is True
+    assert "Navy tee" not in app.closet_view(theirs, False)[3]
 
 
 def test_leaving_deletes_the_folder_and_photos(photo):
@@ -75,5 +75,5 @@ def test_abandoned_folders_are_swept(folders):
 
 
 def test_example_wardrobe_uses_catalog_photos():
-    html = app.refresh_wardrobe(None)[0]
-    assert "Until then" in html and html.count('<img src="data:image/jpeg;base64,') == 13
+    html = app.closet_view(None, False)[3]
+    assert "Until you add your own" in html and html.count('<img src="data:image/jpeg;base64,') == 13

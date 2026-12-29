@@ -64,12 +64,12 @@ def test_occasion_needs_clothes_and_an_occasion(replies):
 def test_nothing_suitable_still_says_what_is_missing(replies):
     replies({"outfits": [], "missing": "A suit & tie"})
     html = cards.occasion_html(stylist.outfits_for_occasion(WARDROBE, "black tie"))
-    assert "Nothing in this wardrobe" in html and "A suit &amp; tie" in html
+    assert "Nothing in this closet" in html and "A suit &amp; tie" in html
 
 
 def test_errors_are_shown_in_the_page():
-    with pytest.raises(app.gr.Error, match="empty"):
-        app.on_occasion("brunch", app.MY_WARDROBE, 3)
+    with pytest.raises(app.gr.Error, match="occasion"):
+        app.on_occasion("   ", 3)
 
 
 def test_chat_can_plan_for_an_occasion(replies):
@@ -83,11 +83,11 @@ def test_new_item_photo_is_sent_and_matched(replies, photo):
         "name": "Burgundy loafers", "verdict": "Great", "reason": "Goes with your neutrals.",
         "outfits": [{"title": "Smart", "items": [2], "why": "Warm tones."}], "similar": [8, 77],
     })
-    html = app.on_check_item(photo, "the shoes", app.EXAMPLE_WARDROBE, 3)
+    html = app.on_check_item(photo, "the shoes", 3)
 
     prompt, image = sent[0]["parts"]
     assert "the shoes" in prompt and image.size == (400, 200)
-    for text in ("Pairs well", "Burgundy loafers", "Beige chinos", "already own", "Brown suede chukkas"):
+    for text in ("Pairs well", "Burgundy loafers", "Beige chinos", "already has something similar", "Brown suede chukkas"):
         assert text in html
 
 
@@ -109,9 +109,9 @@ def test_new_item_needs_input_and_a_clear_verdict(replies):
 def test_creativity_changes_prompt_and_temperature(replies):
     outfits = [{"title": "A", "items": [1, 3], "why": ""}]
     sent = replies({"outfits": outfits, "verdict": "okay"})
-    app.on_occasion("brunch", app.EXAMPLE_WARDROBE, 1)
-    app.on_occasion("brunch", app.EXAMPLE_WARDROBE, 5)
-    app.on_check_item(None, "loafers", app.EXAMPLE_WARDROBE, 5)
+    app.on_occasion("brunch", 1)
+    app.on_occasion("brunch", 5)
+    app.on_check_item(None, "loafers", 5)
 
     safe, bold, check = sent
     assert safe["temperature"] < bold["temperature"] == check["temperature"]
@@ -153,13 +153,13 @@ def test_inspiration_photo_is_matched_piece_by_piece(replies, photo):
     assert [(p["wanted"], p["match"] and p["match"]["id"], p["closeness"]) for p in result["pieces"]] == [
         ("White tee", "w_003", "close"), ("Red scarf", None, ""), ("Vest", None, ""), ("Jeans", "w_001", "similar"),
     ]
-    html = app.on_match_look(photo, app.EXAMPLE_WARDROBE, 3)
-    assert "Close match" in html and "Not in your wardrobe" in html and "Reused" not in html
+    html = app.on_match_look(photo, 3)
+    assert "Close match" in html and "Not in this closet" in html and "Reused" not in html
 
 
 def test_inspiration_needs_a_photo_with_an_outfit(replies, photo):
     replies({"pieces": []})
     with pytest.raises(app.gr.Error, match="photo of the look"):
-        app.on_match_look(None, app.EXAMPLE_WARDROBE, 3)
+        app.on_match_look(None, 3)
     with pytest.raises(app.gr.Error, match="No outfit"):
-        app.on_match_look(photo, app.EXAMPLE_WARDROBE, 3)
+        app.on_match_look(photo, 3)
