@@ -1,0 +1,673 @@
+/*
+  FitFindr: a thrift rack. Quiet fixtures, label ink, a denim accent,
+  and one loud thing: the yellow price tag on a listing.
+  Our own markup uses ff-* classes. Gradio's parts are styled mostly
+  through the theme in theme.py; the few overrides here are scoped to
+  elem_ids set in app.py.
+*/
+
+:root {
+  --ff-page: #F3F4F7;
+  --ff-surface: #FFFFFF;
+  --ff-ink: #161B33;
+  --ff-muted: #596079;
+  --ff-line: #D9DCE4;
+  --ff-line-strong: #A9AFBF;
+  --ff-denim: #2F3F8F;
+  --ff-denim-soft: #EEF1FA;
+  --ff-tag: #FFCC33;
+  --ff-great: #17643E;  --ff-great-bg: #E6F4EC;  --ff-great-line: #B7DEC6;
+  --ff-okay: #7A5200;   --ff-okay-bg: #FFF4D1;   --ff-okay-line: #EDD38A;
+  --ff-poor: #A3241B;   --ff-poor-bg: #FDECEA;   --ff-poor-line: #F2C1BB;
+  --ff-radius-tile: 8px;
+  --ff-radius-panel: 14px;
+  color-scheme: light;
+}
+
+.dark {
+  --ff-page: #0E1222;
+  --ff-surface: #161B2E;
+  --ff-ink: #E9EBF3;
+  --ff-muted: #A2A8BF;
+  --ff-line: #2A3048;
+  --ff-line-strong: #4A5272;
+  --ff-denim: #9DB0FF;
+  --ff-denim-soft: #1F2A5A;
+  --ff-great: #8FE0B4;  --ff-great-bg: #12301F;  --ff-great-line: #24553A;
+  --ff-okay: #F5D27A;   --ff-okay-bg: #2E2410;   --ff-okay-line: #5A4718;
+  --ff-poor: #FFA79E;   --ff-poor-bg: #3A1614;   --ff-poor-line: #6A2A25;
+  color-scheme: dark;
+}
+
+/* ── Page ─────────────────────────────────────────────────────────────────── */
+
+.gradio-container {
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  font-feature-settings: "kern", "liga";
+  -webkit-font-smoothing: antialiased;
+}
+
+.gradio-container :focus-visible {
+  outline: 2px solid var(--ff-denim) !important;
+  outline-offset: 2px;
+}
+
+.gradio-container button,
+.gradio-container [role="tab"],
+.gradio-container label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Header: the wordmark is a woven garment label ────────────────────────── */
+
+#ff-header { padding: 8px 0 4px; }
+
+.ff-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.ff-label {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 10px 20px 12px;
+  background: var(--ff-ink);
+  color: var(--ff-page);
+  border-radius: 3px;
+  font-size: clamp(28px, 3.4vw, 38px);
+  font-weight: 800;
+  font-variation-settings: "wdth" 125;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* the stitching around a woven label */
+.ff-label::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed color-mix(in srgb, var(--ff-page) 45%, transparent);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ff-tagline {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ff-muted);
+  font-size: 17px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ── Settings bar ─────────────────────────────────────────────────────────── */
+
+#ff-settings {
+  gap: 18px !important;
+  align-items: stretch;
+}
+
+/* Gradio puts both controls in one .form row; let it wrap on narrow screens */
+#ff-settings .form { flex-wrap: wrap; }
+#ff-settings .form > * { flex: 1 1 280px; min-width: 0; }
+
+#ff-settings label[data-testid] { min-height: 44px; }
+
+/* ── Tabs ─────────────────────────────────────────────────────────────────── */
+
+#ff-tabs [role="tab"] {
+  font-size: 16px;
+  font-weight: 600;
+  padding: 12px 16px;
+  min-height: 44px;
+  color: var(--ff-muted);
+}
+
+#ff-tabs [role="tab"][aria-selected="true"] {
+  color: var(--ff-ink);
+}
+
+/* ── Chat ─────────────────────────────────────────────────────────────────── */
+
+#ff-chat { border-radius: var(--ff-radius-panel); }
+
+/* Gradio nests a bubble inside a bubble: style the outer one, flatten the inner */
+#ff-chat .message-row .message .message {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#ff-chat .user-row .message.user {
+  background: var(--ff-ink) !important;
+  border: 1px solid var(--ff-ink) !important;
+  border-radius: 16px 16px 4px 16px !important;
+}
+
+#ff-chat .user-row .message.user,
+#ff-chat .user-row .message.user * { color: var(--ff-page) !important; }
+
+#ff-chat .bot-row .message.bot {
+  background: var(--ff-surface) !important;
+  border: 1px solid var(--ff-line) !important;
+  border-radius: 16px 16px 16px 4px !important;
+  max-width: 62ch;
+}
+
+/* the message box, with Send as a proper button */
+.gradio-container .submit-button {
+  min-height: 40px;
+  min-width: 72px;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  background: var(--ff-ink) !important;
+  color: var(--ff-page) !important;
+  font-weight: 600;
+  transition: background-color 120ms ease;
+}
+
+.gradio-container .submit-button:hover { background: var(--ff-denim) !important; }
+.dark .gradio-container .submit-button:hover { color: #161B33 !important; }
+
+#ff-chat .placeholder {
+  padding: 0 24px;
+  max-width: 52ch;
+  margin: 0 auto;
+  color: var(--ff-muted);
+  text-align: center;
+}
+
+#ff-chat .placeholder strong {
+  color: var(--ff-ink);
+  font-size: 18px;
+  font-variation-settings: "wdth" 110;
+}
+
+/* ── Shared text ──────────────────────────────────────────────────────────── */
+
+.ff-section-title {
+  margin: 0 0 12px;
+  color: var(--ff-ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ff-lede {
+  margin: 0;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ff-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* the one reveal: results arrive in answer to a click */
+@media (prefers-reduced-motion: no-preference) {
+  .ff-results, .ff-finds, .ff-wardrobe {
+    animation: ff-arrive 220ms ease-out both;
+  }
+  @keyframes ff-arrive {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+/* ── Empty states ─────────────────────────────────────────────────────────── */
+
+.ff-empty {
+  padding: 28px 24px;
+  border: 1.5px dashed var(--ff-line-strong);
+  border-radius: var(--ff-radius-panel);
+  color: var(--ff-ink);
+}
+
+.ff-empty-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 110;
+}
+
+.ff-empty-body {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--ff-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ── Swatches and photos ──────────────────────────────────────────────────── */
+
+.ff-swatch,
+.ff-photo,
+.ff-new-shape,
+.ff-gap-shape {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--ff-radius-tile);
+}
+
+.ff-swatch { box-shadow: inset 0 0 0 1px rgba(22, 27, 51, 0.08); }
+
+/* a fine twill weave over the color */
+.ff-swatch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+
+.ff-swatch--plaid::after {
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 6px, transparent 6px 18px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0 6px, transparent 6px 18px);
+}
+
+.ff-garment {
+  position: absolute;
+  inset: 22%;
+  width: 56%;
+  height: 56%;
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  z-index: 1;
+}
+
+.ff-swatch--light .ff-garment { stroke: rgba(22, 27, 51, 0.42); }
+.ff-swatch--dark .ff-garment { stroke: rgba(255, 255, 255, 0.6); }
+
+.ff-photo {
+  overflow: hidden;
+  background: var(--ff-page);
+}
+
+.ff-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Tiles (pieces someone owns) ──────────────────────────────────────────── */
+
+.ff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 18px 14px;
+}
+
+.ff-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.ff-tile figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ff-tile-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--ff-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ff-tile-meta {
+  color: var(--ff-muted);
+  font-size: 13.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ff-gap-shape {
+  border: 2px dashed var(--ff-line-strong);
+  background: transparent;
+}
+
+.ff-tile--gap .ff-tile-name { color: var(--ff-muted); }
+
+.ff-new-shape {
+  background:
+    repeating-linear-gradient(135deg, var(--ff-denim-soft) 0 8px, transparent 8px 16px),
+    var(--ff-surface);
+  border: 1.5px solid var(--ff-denim);
+}
+
+.ff-new-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ff-tag);
+  color: #161B33;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* ── Listings, with the hang tag ──────────────────────────────────────────── */
+
+.ff-finds-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ff-listing {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  padding: 12px 14px 12px 12px;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  border-radius: 12px;
+}
+
+.ff-listing .ff-swatch { margin-left: 6px; }
+
+.ff-tag {
+  position: absolute;
+  left: -10px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 5px 10px 5px 19px;
+  background: var(--ff-tag);
+  color: #161B33;
+  font-size: 15px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 112;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%);
+  transform: rotate(-6deg);
+  transform-origin: left center;
+}
+
+.ff-tag-hole {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 50%;
+  background: var(--ff-surface);
+}
+
+.ff-listing-body { min-width: 0; }
+
+.ff-listing-brand {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ff-muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ff-listing-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 6px;
+  color: var(--ff-ink);
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.ff-listing-meta {
+  margin: 0;
+  color: var(--ff-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ── Wardrobe shelves ─────────────────────────────────────────────────────── */
+
+.ff-shelf + .ff-shelf { margin-top: 26px; }
+
+.ff-shelf-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 110;
+}
+
+.ff-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ff-page);
+  border: 1px solid var(--ff-line);
+  color: var(--ff-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Outfit boards ────────────────────────────────────────────────────────── */
+
+.ff-board {
+  padding: 18px 18px 20px;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius-panel);
+}
+
+.ff-board-title {
+  margin: 0;
+  color: var(--ff-ink);
+  font-size: 19px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 110;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.ff-board-why {
+  margin: 4px 0 16px;
+  max-width: 62ch;
+  color: var(--ff-muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.ff-board--gap {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--ff-line-strong);
+}
+
+.ff-gap-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+
+.ff-gap-row .ff-board-why { margin-bottom: 0; }
+.ff-gap-row .ff-tile-name { display: none; }
+
+.ff-board--warn { border-color: var(--ff-okay-line); }
+
+.ff-note {
+  padding: 14px 16px;
+  background: var(--ff-denim-soft);
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.ff-note p { margin: 0; max-width: 62ch; }
+.ff-note-title { font-weight: 700; margin-bottom: 2px !important; }
+
+/* ── New-item verdict ─────────────────────────────────────────────────────── */
+
+.ff-verdict {
+  padding: 20px 22px 22px;
+  border: 1px solid;
+  border-radius: var(--ff-radius-panel);
+}
+
+.ff-verdict--great { background: var(--ff-great-bg); border-color: var(--ff-great-line); }
+.ff-verdict--okay  { background: var(--ff-okay-bg);  border-color: var(--ff-okay-line); }
+.ff-verdict--poor  { background: var(--ff-poor-bg);  border-color: var(--ff-poor-line); }
+
+.ff-verdict-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ff-verdict--great .ff-verdict-label { color: var(--ff-great); }
+.ff-verdict--okay  .ff-verdict-label { color: var(--ff-okay); }
+.ff-verdict--poor  .ff-verdict-label { color: var(--ff-poor); }
+
+.ff-verdict-label svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ff-verdict-item {
+  margin: 8px 0 6px;
+  color: var(--ff-ink);
+  font-size: clamp(26px, 2.6vw, 34px);
+  font-weight: 800;
+  font-variation-settings: "wdth" 115;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.ff-verdict-reason {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--ff-ink);
+  font-size: 16.5px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ── Match a look ─────────────────────────────────────────────────────────── */
+
+.ff-pieces {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--ff-surface);
+  border: 1px solid var(--ff-line);
+  border-radius: var(--ff-radius-panel);
+}
+
+.ff-piece {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  padding: 14px 18px;
+}
+
+.ff-piece + .ff-piece { border-top: 1px solid var(--ff-line); }
+
+.ff-piece-tile .ff-tile figcaption { display: none; }
+
+.ff-piece-wanted {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 108;
+}
+
+.ff-piece .ff-board-why { margin: 8px 0 0; }
+
+.ff-match {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.ff-match--close    { background: var(--ff-great-bg); color: var(--ff-great); border-color: var(--ff-great-line); }
+.ff-match--similar  { background: var(--ff-denim-soft); color: var(--ff-denim); border-color: color-mix(in srgb, var(--ff-denim) 30%, transparent); }
+.ff-match--stand-in { background: var(--ff-page); color: var(--ff-muted); border-color: var(--ff-line); }
+.ff-match--none     { background: transparent; color: var(--ff-muted); border: 1px dashed var(--ff-line-strong); }
+
+/* ── Small screens ────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .ff-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px 10px; }
+  .ff-listing { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; }
+  .ff-piece { grid-template-columns: 84px minmax(0, 1fr); gap: 14px; padding: 12px 14px; }
+  .ff-gap-row { grid-template-columns: 72px minmax(0, 1fr); }
+  .ff-board { padding: 14px; }
+  #ff-tabs [role="tab"] { padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gradio-container *,
+  .gradio-container *::before,
+  .gradio-container *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.ff-wardrobe--example { margin-top: 28px; }
+.ff-piece-tile .ff-tile--gap .ff-tile-name { display: none; }
+
+/* headings for screen readers, so the page outline stays in order */
+.ff-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

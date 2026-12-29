@@ -7,16 +7,18 @@ A secondhand fashion shopping assistant powered by semantic search and LLM-based
 ```
 Fit-Findr/
 ├── data/
-│   ├── listings.json          # 40 mock secondhand listings
+│   ├── listings.json          # 200 mock secondhand listings
 │   └── wardrobe_schema.json   # Wardrobe format + example wardrobe
 ├── utils/
 │   └── data_loader.py         # Helper functions for loading data
 ├── agent.py                   # ReAct-style conversational agent
-├── app.py                     # Gradio chat UI
-├── cards.py                   # Picture cards for wardrobe items
+├── app.py                     # Gradio app: layout and event handlers
+├── assets/fitfindr.css        # Styles for the app and its result cards
+├── cards.py                   # Result cards: clothing tiles, listings, outfits
 ├── embeddings.py              # Pinecone vector index + semantic search
 ├── llm.py                     # Shared Gemini setup
 ├── stylist.py                 # Styling ideas from owned clothes
+├── theme.py                   # Gradio theme, fonts and colors
 ├── tools.py                   # Agent tools (search, outfit, fit card)
 ├── vision.py                  # Identifies clothes in photos
 ├── wardrobe.py                # Saves the user's own wardrobe
@@ -53,7 +55,7 @@ python agent.py
 
 ## The Listings Dataset
 
-`data/listings.json` contains 40 mock secondhand listings across categories (tops, bottoms, outerwear, shoes, accessories) and styles (vintage, y2k, grunge, cottagecore, streetwear, and more).
+`data/listings.json` contains 200 mock secondhand listings across categories (tops, bottoms, outerwear, shoes, accessories) and styles (vintage, y2k, grunge, cottagecore, streetwear, and more).
 
 Each listing has: `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, and `platform`.
 
@@ -75,9 +77,9 @@ Photos are sent to Google Gemini to be identified. They are saved only on your c
 
 In the **What to wear** tab, describe an occasion ("outdoor wedding in October, semi-formal") to get up to three outfits made only from clothes in the chosen wardrobe, plus a note on anything it lacks. You can also ask in the chat.
 
-## Check a New Item
+## Check an Item
 
-In the **Check a new item** tab, add a photo or description of something you might buy. You get a verdict on how well it pairs with the chosen wardrobe, outfits to wear it with, and a warning if you already own something similar. You can also ask in the chat by describing the item.
+In the **Check an item** tab, add a photo or description of something you might buy. You get a verdict on how well it pairs with the chosen wardrobe, outfits to wear it with, and a warning if you already own something similar. You can also ask in the chat by describing the item.
 
 ## Match a Look
 
@@ -99,3 +101,9 @@ python -m pytest
 2. The agent uses semantic search (sentence-transformers + Pinecone) to find matching listings
 3. On request, it pairs finds with the user's wardrobe for outfit suggestions (via Gemini)
 4. It can generate shareable social media captions for the styled outfit
+
+## Design
+
+The look is a thrift rack: quiet fixtures and label ink, so the color comes from the clothes. The wordmark is set like a woven garment label, and each listing's price hangs on a yellow tag. A piece without a photo is shown as a swatch of its own colors, with an outline of its kind of garment. Everything is in one typeface, [Archivo](https://fonts.google.com/specimen/Archivo), using its width axis.
+
+`theme.py` holds the Gradio theme and `assets/fitfindr.css` the styles. Gradio 6 takes both at launch, so run the app with `python app.py`, which passes them in. The app follows your system's light or dark mode.
