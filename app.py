@@ -47,11 +47,11 @@ Ask for something to buy. Then ask how to wear it with your wardrobe, or for a c
 """
 
 CHAT_EXAMPLES = [
-    "Find me a cozy fall layer under $40",
-    "Vintage graphic tees",
-    "Black combat boots",
-    "Something cottagecore for summer",
-    "90s streetwear, size M",
+    "Find me a cozy layer under $40",
+    "Black jeans",
+    "A dress under $30",
+    "Striped shirt, size M",
+    "A handbag for everyday",
 ]
 
 EMPTY_OCCASION = empty_state(
@@ -249,7 +249,7 @@ def build_interface():
                         msg = gr.Textbox(
                             label="Message",
                             show_label=False,
-                            placeholder="Find me a vintage graphic tee under $30…",
+                            placeholder="Find me a hoodie under $30…",
                             submit_btn="Send",
                             autofocus=False,
                         )

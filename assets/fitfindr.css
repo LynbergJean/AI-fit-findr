@@ -386,7 +386,7 @@
 
 .ff-listing {
   display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
+  grid-template-columns: 104px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
   padding: 12px 14px 12px 12px;
@@ -671,3 +671,16 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* listing photos: product shots on white, with the tag hanging off the edge */
+.ff-listing-media {
+  position: relative;
+  margin-left: 6px;
+}
+
+.ff-photo--product {
+  background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(22, 27, 51, 0.08);
+}
+
+.ff-photo--product img { object-fit: contain; }

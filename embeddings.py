@@ -19,6 +19,7 @@ load_dotenv()
 MODEL_NAME = "all-MiniLM-L6-v2"
 INDEX_NAME = "fitfindr-listings"
 DIMENSION = 384  # MiniLM-L6-v2 output dimension
+UPSERT_BATCH = 100
 
 _model = None
 _index = None
@@ -87,9 +88,26 @@ def build_index():
             },
         })
 
-    # Upsert in batch
-    index.upsert(vectors=vectors)
+    # Pinecone caps one request at 2 MB, so send the vectors in batches
+    for start in range(0, len(vectors), UPSERT_BATCH):
+        index.upsert(vectors=vectors[start:start + UPSERT_BATCH])
+
+    _remove_stale(index, {v["id"] for v in vectors})
     return len(vectors)
+
+
+def _remove_stale(index, current_ids: set[str]) -> None:
+    """Delete vectors for listings that are no longer in listings.json, so search can't return them."""
+    try:
+        ids = (getattr(item, "id", item) for page in index.list() for item in page)  # strings or ListItems
+        stale = [vid for vid in ids if vid not in current_ids]
+    except Exception as e:  # listing IDs isn't available on every index type
+        print(f"Couldn't check for old listings in the index: {e}")
+        return
+    for start in range(0, len(stale), 1000):
+        index.delete(ids=stale[start:start + 1000])
+    if stale:
+        print(f"Removed {len(stale)} old listings from the index")
 
 
 def semantic_search(

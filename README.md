@@ -7,7 +7,8 @@ A secondhand fashion shopping assistant powered by semantic search and LLM-based
 ```
 Fit-Findr/
 ├── data/
-│   ├── listings.json          # 200 mock secondhand listings
+│   ├── listings.json          # Demo catalog: real photos, made-up prices
+│   ├── catalog/               # Catalog photos and their cached Gemini descriptions
 │   └── wardrobe_schema.json   # Wardrobe format + example wardrobe
 ├── utils/
 │   └── data_loader.py         # Helper functions for loading data
@@ -23,6 +24,7 @@ Fit-Findr/
 ├── vision.py                  # Identifies clothes in photos
 ├── wardrobe.py                # Saves the user's own wardrobe
 ├── tests/                     # Offline tests (no API keys needed)
+├── scripts/build_catalog.py   # Builds the demo catalog from the photo dataset
 ├── planning.md                # Architecture & design decisions
 └── requirements.txt           # Python dependencies
 ```
@@ -53,11 +55,21 @@ Or run the agent in CLI mode:
 python agent.py
 ```
 
-## The Listings Dataset
+## The Demo Catalog
 
-`data/listings.json` contains 200 mock secondhand listings across categories (tops, bottoms, outerwear, shoes, accessories) and styles (vintage, y2k, grunge, cottagecore, streetwear, and more).
+`data/listings.json` is a demo shop built from real product photos. **The photos are real; the shop is not.** The prices, sizes, conditions and platforms are made up, and none of these items are for sale.
 
-Each listing has: `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, and `platform`.
+- **Photos:** from the [Fashion Product Images dataset](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset) by Param Aggarwal, originally from the Myntra catalog. They were read from the [Marqo/KAGL](https://huggingface.co/datasets/Marqo/KAGL) copy on Hugging Face, which lists the MIT license. Each one is saved as a small JPEG in `data/catalog/`.
+- **Descriptions:** Gemini looked at each photo once and wrote its title, colors, style tags and a short description. The results are cached in `data/catalog/tags.json`.
+- **Shop details:** price, size, condition and platform are generated from fixed rules, so each item always gets the same ones.
+
+The selection is a spread across tops (including dresses), bottoms, outerwear, shoes and accessories, for men and women. To rebuild it, or to change the mix in `QUOTAS`, run:
+
+```bash
+python scripts/build_catalog.py
+```
+
+Each step is cached, so a rerun only downloads or describes what's missing. Each listing has `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, `platform`, `image` and `source_id`.
 
 ## Your Wardrobe
 
