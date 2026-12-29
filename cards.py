@@ -71,3 +71,19 @@ def wardrobe_html(wardrobe: dict) -> str:
         f'<h3 style="margin:16px 0 8px;">{escape(category.title())} ({len(group)})</h3>{item_grid(group)}'
         for category, group in sorted(groups.items())
     )
+
+
+def outfits_html(outfits: list[dict]) -> str:
+    return "".join(
+        f'<h3 style="margin:18px 0 4px;">{escape(outfit["title"])}</h3>'
+        f'<p style="margin:0 0 10px;">{escape(outfit["why"])}</p>{item_grid(outfit["items"])}'
+        for outfit in outfits
+    )
+
+
+def occasion_html(result: dict) -> str:
+    """Outfits for an occasion, and what the wardrobe is missing for it."""
+    html = outfits_html(result["outfits"]) or "<p>Nothing in this wardrobe suits that occasion.</p>"
+    if result["missing"]:
+        html += f'<p style="margin-top:18px;"><strong>Missing:</strong> {escape(result["missing"])}</p>'
+    return html

@@ -16,6 +16,7 @@ Fit-Findr/
 ├── cards.py                   # Picture cards for wardrobe items
 ├── embeddings.py              # Pinecone vector index + semantic search
 ├── llm.py                     # Shared Gemini setup
+├── stylist.py                 # Styling ideas from owned clothes
 ├── tools.py                   # Agent tools (search, outfit, fit card)
 ├── vision.py                  # Identifies clothes in photos
 ├── wardrobe.py                # Saves the user's own wardrobe
@@ -69,6 +70,10 @@ Photos are sent to Google Gemini to be identified. They are saved only on your c
 - `schema`: field definitions for a wardrobe item
 - `example_wardrobe`: a sample wardrobe with 10 items
 - `empty_wardrobe`: a starting template for a new user
+
+## What to Wear
+
+In the **What to wear** tab, describe an occasion ("outdoor wedding in October, semi-formal") to get up to three outfits made only from clothes in the chosen wardrobe, plus a note on anything it lacks. You can also ask in the chat.
 
 ## Tests
 

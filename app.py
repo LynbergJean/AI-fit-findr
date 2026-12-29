@@ -8,12 +8,14 @@ Run with:
 """
 
 import os
+from contextlib import contextmanager
 
 import gradio as gr
 
 from agent import run_agent
-from cards import wardrobe_html
+from cards import occasion_html, wardrobe_html
 from embeddings import build_index
+from stylist import outfits_for_occasion
 from utils.data_loader import get_example_wardrobe
 from vision import CATEGORIES
 from wardrobe import add_photo, load_wardrobe, remove_item, update_item
@@ -33,6 +35,24 @@ def initialize():
 
 def get_wardrobe(choice: str) -> dict:
     return load_wardrobe() if choice == MY_WARDROBE else get_example_wardrobe()
+
+
+@contextmanager
+def show_errors():
+    """Show a failure as a message in the page instead of a bare "Error"."""
+    try:
+        yield
+    except gr.Error:
+        raise
+    except Exception as e:
+        raise gr.Error(str(e)) from e
+
+
+# ── What to wear tab ──────────────────────────────────────────────────────────
+
+def on_occasion(occasion: str, wardrobe_choice: str) -> str:
+    with show_errors():
+        return occasion_html(outfits_for_occasion(get_wardrobe(wardrobe_choice), occasion))
 
 
 # ── My wardrobe tab ───────────────────────────────────────────────────────────
@@ -81,10 +101,8 @@ def on_select_item(item_id: str | None):
 def on_save_item(item_id, name, category, colors, style_tags):
     if not item_id:
         raise gr.Error("Pick an item first.")
-    try:
+    with show_errors():
         update_item(item_id, name, category, colors, style_tags)
-    except ValueError as e:
-        raise gr.Error(str(e))
     return refresh_wardrobe(item_id)
 
 
@@ -169,6 +187,19 @@ Find secondhand pieces and get outfit ideas from the clothes you already own.
                     label="Try these",
                 )
 
+            with gr.Tab("What to wear"):
+                occasion = gr.Textbox(
+                    label="What's the occasion?",
+                    placeholder="e.g. Outdoor wedding in October, semi-formal",
+                )
+                gr.Examples(
+                    examples=["First date at a wine bar", "Job interview at a startup", "Rainy day running errands"],
+                    inputs=occasion,
+                    label="Try these",
+                )
+                occasion_btn = gr.Button("Get outfit ideas", variant="primary")
+                occasion_result = gr.HTML()
+
             with gr.Tab("My wardrobe"):
                 gr.Markdown(
                     "Add photos of your clothes. One photo can show several pieces. "
@@ -201,6 +232,13 @@ Find secondhand pieces and get outfit ideas from the clothes you already own.
             fn=respond,
             inputs=[msg, chatbot, wardrobe_choice, agent_state],
             outputs=[msg, chatbot, agent_state],
+        )
+
+        gr.on(
+            triggers=[occasion_btn.click, occasion.submit],
+            fn=on_occasion,
+            inputs=[occasion, wardrobe_choice],
+            outputs=occasion_result,
         )
 
         demo.load(fn=on_load, outputs=[wardrobe_choice, wardrobe_view, item_picker])

@@ -1,0 +1,75 @@
+import pytest
+
+import agent
+import app
+import cards
+import stylist
+from llm import LLMError
+from utils.data_loader import get_example_wardrobe
+
+WARDROBE = get_example_wardrobe()
+
+
+@pytest.fixture
+def replies(monkeypatch):
+    """Set the model's reply; returns the list of requests sent to it."""
+    sent = []
+
+    def _set(reply):
+        def fake(parts, **kwargs):
+            sent.append({"parts": parts, **kwargs})
+            return reply
+        monkeypatch.setattr(stylist, "ask_json", fake)
+        return sent
+    return _set
+
+
+def names(items):
+    return [item["name"] for item in items]
+
+
+def test_occasion_uses_only_owned_items(replies):
+    sent = replies({
+        "outfits": [
+            {"title": "Easy", "items": [3, "1", 3, 99, 0, None], "why": "Works."},
+            {"title": "Only one real piece", "items": [2, 42]},
+            "junk",
+        ],
+        "missing": None,
+    })
+    result = stylist.outfits_for_occasion(WARDROBE, "brunch")
+
+    assert [o["title"] for o in result["outfits"]] == ["Easy"]
+    assert names(result["outfits"][0]["items"]) == [
+        "White ribbed tank top", "Baggy straight-leg jeans, dark wash",
+    ]
+    prompt = sent[0]["parts"][0]
+    assert "brunch" in prompt and "10. Black crossbody bag" in prompt
+
+
+def test_occasion_needs_clothes_and_an_occasion(replies):
+    sent = replies({})
+    with pytest.raises(ValueError, match="empty"):
+        stylist.outfits_for_occasion({"items": []}, "brunch")
+    with pytest.raises(ValueError, match="occasion"):
+        stylist.outfits_for_occasion(WARDROBE, "  ")
+    assert sent == []
+    with pytest.raises(LLMError):
+        stylist.outfits_for_occasion(WARDROBE, "brunch")
+
+
+def test_nothing_suitable_still_says_what_is_missing(replies):
+    replies({"outfits": [], "missing": "A suit & tie"})
+    html = cards.occasion_html(stylist.outfits_for_occasion(WARDROBE, "black tie"))
+    assert "Nothing in this wardrobe" in html and "A suit &amp; tie" in html
+
+
+def test_errors_are_shown_in_the_page():
+    with pytest.raises(app.gr.Error, match="empty"):
+        app.on_occasion("brunch", app.MY_WARDROBE)
+
+
+def test_chat_can_plan_for_an_occasion(replies):
+    replies({"outfits": [{"title": "Easy", "items": [1, 3], "why": "Works."}], "missing": "A blazer"})
+    out = agent._execute_tool("outfits_for_occasion", {"occasion": "brunch"}, {"wardrobe": WARDROBE})
+    assert "White ribbed tank top" in out and "A blazer" in out

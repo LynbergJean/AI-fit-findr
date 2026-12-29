@@ -10,6 +10,7 @@ import json
 import re
 
 from llm import get_model
+from stylist import outfits_for_occasion
 from tools import search_listings, suggest_outfit, create_fit_card
 from utils.data_loader import get_example_wardrobe
 
@@ -32,6 +33,10 @@ You have access to these tools:
    - Generates a shareable social media caption for the outfit
    - item_index: which search result to style (must call suggest_outfit first)
 
+4. outfits_for_occasion(occasion)
+   - Puts together outfits for an occasion using only clothes the user already owns
+   - occasion: what the user is dressing for, including any dress code, weather or setting they gave
+
 To use a tool, respond with EXACTLY this format:
 TOOL: tool_name
 ARGS: {"param": "value"}
@@ -41,7 +46,8 @@ When you're ready to respond to the user (no more tools needed), just write your
 
 Rules:
 - If the user asks to find/search for something, use search_listings
-- If they ask to style an item or want outfit ideas, use suggest_outfit
+- If they ask to style an item from the search results, use suggest_outfit
+- If they ask what to wear for an occasion, use outfits_for_occasion
 - If they want a caption/fit card, use create_fit_card
 - If they say "show me more" or "other options", call search_listings again with top_k increased or adjusted query
 - If they refine ("what about in black?", "cheaper options"), modify the previous search params
@@ -117,6 +123,16 @@ def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
             card = create_fit_card(outfit=outfit, new_item=item)
             state["last_fit_card"] = card
             return f"Fit card:\n{card}"
+
+        elif tool_name == "outfits_for_occasion":
+            result = outfits_for_occasion(state["wardrobe"], args.get("occasion", ""))
+            lines = [
+                f"{outfit['title']}: {', '.join(i['name'] for i in outfit['items'])}. {outfit['why']}"
+                for outfit in result["outfits"]
+            ]
+            if result["missing"]:
+                lines.append(f"Missing from the wardrobe: {result['missing']}")
+            return "Outfits from the user's wardrobe:\n" + "\n".join(lines)
 
         else:
             return f"Unknown tool: {tool_name}"
