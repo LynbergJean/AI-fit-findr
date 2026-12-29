@@ -12,6 +12,7 @@ Tools:
 
 from embeddings import semantic_search
 from llm import get_model
+from stylist import DEFAULT_CREATIVITY, creativity_settings
 
 
 # ── Tool 1: search_listings (semantic) ────────────────────────────────────────
@@ -30,11 +31,12 @@ def search_listings(
 
 # ── Tool 2: suggest_outfit ────────────────────────────────────────────────────
 
-def suggest_outfit(new_item: dict, wardrobe: dict) -> str:
+def suggest_outfit(new_item: dict, wardrobe: dict, creativity: int = DEFAULT_CREATIVITY) -> str:
     """
     Suggest 1-2 outfits pairing the item with the user's wardrobe.
     """
-    model = get_model(temperature=0.7)
+    temperature, style = creativity_settings(creativity)
+    model = get_model(temperature=temperature)
 
     item_desc = (
         f"{new_item['title']} — {new_item['description']} "
@@ -59,6 +61,8 @@ def suggest_outfit(new_item: dict, wardrobe: dict) -> str:
             "Suggest 1-2 complete outfits using the new item paired with "
             "specific pieces from my wardrobe. Be concise and casual."
         )
+
+    prompt += f"\n\nCreativity: {style}"
 
     response = model.generate_content(prompt)
     return response.text.strip()

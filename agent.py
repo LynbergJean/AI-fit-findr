@@ -10,7 +10,7 @@ import json
 import re
 
 from llm import get_model
-from stylist import check_new_item, outfits_for_occasion
+from stylist import DEFAULT_CREATIVITY, check_new_item, outfits_for_occasion
 from tools import search_listings, suggest_outfit, create_fit_card
 from utils.data_loader import get_example_wardrobe
 
@@ -87,6 +87,7 @@ def _outfit_lines(outfits: list[dict]) -> list[str]:
 
 def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
     """Execute a tool and return the result as a string."""
+    creativity = state.get("creativity", DEFAULT_CREATIVITY)
     try:
         if tool_name == "search_listings":
             results = search_listings(
@@ -118,7 +119,7 @@ def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
 
             item = results[idx]
             wardrobe = state.get("wardrobe", get_example_wardrobe())
-            suggestion = suggest_outfit(new_item=item, wardrobe=wardrobe)
+            suggestion = suggest_outfit(new_item=item, wardrobe=wardrobe, creativity=creativity)
             state["last_outfit_suggestion"] = suggestion
             state["last_styled_item"] = item
             return f"Outfit suggestion for '{item['title']}':\n{suggestion}"
@@ -137,14 +138,16 @@ def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
             return f"Fit card:\n{card}"
 
         elif tool_name == "outfits_for_occasion":
-            result = outfits_for_occasion(state["wardrobe"], args.get("occasion", ""))
+            result = outfits_for_occasion(state["wardrobe"], args.get("occasion", ""), creativity)
             lines = _outfit_lines(result["outfits"])
             if result["missing"]:
                 lines.append(f"Missing from the wardrobe: {result['missing']}")
             return "Outfits from the user's wardrobe:\n" + "\n".join(lines)
 
         elif tool_name == "check_new_item":
-            result = check_new_item(state["wardrobe"], description=args.get("description", ""))
+            result = check_new_item(
+                state["wardrobe"], description=args.get("description", ""), creativity=creativity,
+            )
             lines = [f"{result['name']}: {result['verdict']} match. {result['reason']}"]
             if result["similar"]:
                 lines.append("Similar items already owned: " + ", ".join(i["name"] for i in result["similar"]))

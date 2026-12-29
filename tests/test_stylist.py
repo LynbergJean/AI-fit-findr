@@ -1,9 +1,12 @@
+from types import SimpleNamespace
+
 import pytest
 
 import agent
 import app
 import cards
 import stylist
+import tools
 from llm import LLMError
 from utils.data_loader import get_example_wardrobe
 
@@ -66,7 +69,7 @@ def test_nothing_suitable_still_says_what_is_missing(replies):
 
 def test_errors_are_shown_in_the_page():
     with pytest.raises(app.gr.Error, match="empty"):
-        app.on_occasion("brunch", app.MY_WARDROBE)
+        app.on_occasion("brunch", app.MY_WARDROBE, 3)
 
 
 def test_chat_can_plan_for_an_occasion(replies):
@@ -80,7 +83,7 @@ def test_new_item_photo_is_sent_and_matched(replies, photo):
         "name": "Burgundy loafers", "verdict": "Great", "reason": "Goes with your neutrals.",
         "outfits": [{"title": "Smart", "items": [2], "why": "Warm tones."}], "similar": [8, 77],
     })
-    html = app.on_check_item(photo, "the shoes", app.EXAMPLE_WARDROBE)
+    html = app.on_check_item(photo, "the shoes", app.EXAMPLE_WARDROBE, 3)
 
     prompt, image = sent[0]["parts"]
     assert "the shoes" in prompt and image.size == (400, 200)
@@ -101,3 +104,34 @@ def test_new_item_needs_input_and_a_clear_verdict(replies):
         stylist.check_new_item(WARDROBE)
     with pytest.raises(LLMError):
         stylist.check_new_item(WARDROBE, description="loafers")
+
+
+def test_creativity_changes_prompt_and_temperature(replies):
+    outfits = [{"title": "A", "items": [1, 3], "why": ""}]
+    sent = replies({"outfits": outfits, "verdict": "okay"})
+    app.on_occasion("brunch", app.EXAMPLE_WARDROBE, 1)
+    app.on_occasion("brunch", app.EXAMPLE_WARDROBE, 5)
+    app.on_check_item(None, "loafers", app.EXAMPLE_WARDROBE, 5)
+
+    safe, bold, check = sent
+    assert safe["temperature"] < bold["temperature"] == check["temperature"]
+    assert stylist.CREATIVITY[1][1] in safe["parts"][0]
+    assert stylist.CREATIVITY[5][1] in bold["parts"][0]
+    assert stylist.CREATIVITY[5][1] in check["parts"][0]
+
+
+def test_creativity_reaches_the_chat_tools(monkeypatch):
+    asked = {}
+
+    def fake_model(temperature):
+        def generate(prompt):
+            asked.update(temperature=temperature, prompt=prompt)
+            return SimpleNamespace(text="ok")
+        return SimpleNamespace(generate_content=generate)
+
+    monkeypatch.setattr(tools, "get_model", fake_model)
+    listing = {"title": "Tee", "description": "", "category": "tops", "colors": [], "style_tags": []}
+    state = {"wardrobe": WARDROBE, "creativity": 5, "last_search_results": [listing]}
+    assert "ok" in agent._execute_tool("suggest_outfit", {"item_index": 0}, state)
+    assert asked["temperature"] == stylist.CREATIVITY[5][0]
+    assert stylist.CREATIVITY[5][1] in asked["prompt"]
