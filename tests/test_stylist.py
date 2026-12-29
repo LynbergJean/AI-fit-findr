@@ -135,3 +135,31 @@ def test_creativity_reaches_the_chat_tools(monkeypatch):
     assert "ok" in agent._execute_tool("suggest_outfit", {"item_index": 0}, state)
     assert asked["temperature"] == stylist.CREATIVITY[5][0]
     assert stylist.CREATIVITY[5][1] in asked["prompt"]
+
+
+def test_inspiration_photo_is_matched_piece_by_piece(replies, photo):
+    sent = replies({
+        "summary": "Clean and casual.", "tip": "Cuff the jeans.",
+        "pieces": [
+            {"wanted": "White tee", "match": 3, "closeness": "Close", "note": "Nearly the same."},
+            {"wanted": "Red scarf", "match": None, "closeness": "close", "note": ""},
+            {"wanted": "Vest", "match": 3, "closeness": "similar", "note": "Reused"},
+            {"wanted": "Jeans", "match": 1, "closeness": "??", "note": ""},
+            {"match": 4},
+        ],
+    })
+    result = stylist.match_inspiration(WARDROBE, "photo", 5)
+    assert sent[0]["temperature"] == stylist.CREATIVITY[5][0]
+    assert [(p["wanted"], p["match"] and p["match"]["id"], p["closeness"]) for p in result["pieces"]] == [
+        ("White tee", "w_003", "close"), ("Red scarf", None, ""), ("Vest", None, ""), ("Jeans", "w_001", "similar"),
+    ]
+    html = app.on_match_look(photo, app.EXAMPLE_WARDROBE, 3)
+    assert "Close match" in html and "Not in your wardrobe" in html and "Reused" not in html
+
+
+def test_inspiration_needs_a_photo_with_an_outfit(replies, photo):
+    replies({"pieces": []})
+    with pytest.raises(app.gr.Error, match="photo of the look"):
+        app.on_match_look(None, app.EXAMPLE_WARDROBE, 3)
+    with pytest.raises(app.gr.Error, match="No outfit"):
+        app.on_match_look(photo, app.EXAMPLE_WARDROBE, 3)

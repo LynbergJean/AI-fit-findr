@@ -13,6 +13,8 @@ from llm import LLMError, ask_json
 
 VERDICTS = ("great", "okay", "poor")
 
+CLOSENESS = ("close", "similar", "stand-in")
+
 # Level: (model temperature, instruction). The instruction does most of the work,
 # so the setting still matters on models that ignore temperature.
 CREATIVITY = {
@@ -175,3 +177,57 @@ Rules:
         "outfits": _outfits(items, reply.get("outfits"), min_items=1),
         "similar": _pick(items, reply.get("similar")),
     }
+
+
+def match_inspiration(wardrobe: dict, photo: Image.Image, creativity: int = DEFAULT_CREATIVITY) -> dict:
+    """
+    Recreate the outfit in a photo with owned clothes.
+
+    Returns {"summary", "pieces", "tip"}. Each piece is {"wanted", "match",
+    "closeness", "note"}: "match" is an owned item, or None if nothing works,
+    and "closeness" is one of CLOSENESS (empty without a match).
+    """
+    items = _owned_items(wardrobe)
+    temperature, style = creativity_settings(creativity)
+    reply = ask_json([f"""You are a personal stylist. The attached photo is an outfit the user likes. Recreate it with clothes they already own.
+
+Their wardrobe:
+{_numbered(items)}
+
+Return JSON in exactly this shape:
+{{"summary": "one sentence on the look in the photo and how near this gets to it", "pieces": [{{"wanted": "the piece in the photo", "match": item number or null, "closeness": "close, similar or stand-in", "note": "one short sentence on why it works or what differs"}}], "tip": "one styling tip to get closer to the look"}}
+
+Rules:
+- One entry in "pieces" for each visible piece of clothing, shoes or accessory in the photo.
+- "close" is nearly the same piece, "similar" shares its shape or color, "stand-in" is different but plays the same role.
+- Use null when nothing in the wardrobe works. Don't force a match.
+- Use each wardrobe item at most once, and make sure the matches work together as one outfit.
+- Creativity when choosing stand-ins: {style}
+- Describe only the clothes, never the person wearing them.
+- If the photo shows no outfit, return an empty "pieces" list.""", photo], temperature=temperature)
+
+    pieces, used = [], set()
+    raw_pieces = reply.get("pieces")
+    for raw in raw_pieces if isinstance(raw_pieces, list) else []:
+        if not isinstance(raw, dict) or not _text(raw.get("wanted")):
+            continue
+        match = next(iter(_pick(items, [raw.get("match")])), None)
+        if match is not None and match["id"] in used:
+            match = None
+            note = ""
+        else:
+            note = _text(raw.get("note"))
+        if match is not None:
+            used.add(match["id"])
+        closeness = _text(raw.get("closeness")).lower()
+        if closeness not in CLOSENESS:
+            closeness = "similar"
+        pieces.append({
+            "wanted": _text(raw["wanted"]),
+            "match": match,
+            "closeness": closeness if match is not None else "",
+            "note": note,
+        })
+    if not pieces:
+        raise LLMError("No outfit was found in that photo. Try one that shows the clothes clearly.")
+    return {"summary": _text(reply.get("summary")), "pieces": pieces, "tip": _text(reply.get("tip"))}

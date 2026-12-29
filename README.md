@@ -79,6 +79,10 @@ In the **What to wear** tab, describe an occasion ("outdoor wedding in October, 
 
 In the **Check a new item** tab, add a photo or description of something you might buy. You get a verdict on how well it pairs with the chosen wardrobe, outfits to wear it with, and a warning if you already own something similar. You can also ask in the chat by describing the item.
 
+## Match a Look
+
+In the **Match a look** tab, upload a photo of an outfit you like. Each piece in it is paired with the nearest thing in the chosen wardrobe, marked as a close match, similar or a stand-in, or shown as missing if nothing works.
+
 ## Creativity
 
 The **Creativity** slider applies to every outfit idea, in the tabs and the chat. 1 keeps to safe, classic combinations and 5 goes for bold, unexpected ones. It never changes the dress code for an occasion or the verdict on a new item.
