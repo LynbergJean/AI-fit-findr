@@ -87,3 +87,23 @@ def occasion_html(result: dict) -> str:
     if result["missing"]:
         html += f'<p style="margin-top:18px;"><strong>Missing:</strong> {escape(result["missing"])}</p>'
     return html
+
+
+VERDICT_TEXT = {
+    "great": "Pairs well with your wardrobe",
+    "okay": "Pairs with some of your wardrobe",
+    "poor": "Hard to pair with your wardrobe",
+}
+
+
+def new_item_html(result: dict) -> str:
+    """Whether a new item goes with the wardrobe, and how to wear it."""
+    html = (
+        f'<h2 style="margin:12px 0 4px;">{VERDICT_TEXT[result["verdict"]]}</h2>'
+        f'<p><strong>{escape(result["name"])}.</strong> {escape(result["reason"])}</p>'
+    )
+    if result["similar"]:
+        html += f'<h3 style="margin:18px 0 8px;">You already own something similar</h3>{item_grid(result["similar"])}'
+    if result["outfits"]:
+        html += '<h2 style="margin:24px 0 0;">Wear it with</h2>' + outfits_html(result["outfits"])
+    return html

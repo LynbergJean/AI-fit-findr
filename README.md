@@ -75,6 +75,10 @@ Photos are sent to Google Gemini to be identified. They are saved only on your c
 
 In the **What to wear** tab, describe an occasion ("outdoor wedding in October, semi-formal") to get up to three outfits made only from clothes in the chosen wardrobe, plus a note on anything it lacks. You can also ask in the chat.
 
+## Check a New Item
+
+In the **Check a new item** tab, add a photo or description of something you might buy. You get a verdict on how well it pairs with the chosen wardrobe, outfits to wear it with, and a warning if you already own something similar. You can also ask in the chat by describing the item.
+
 ## Tests
 
 ```bash
