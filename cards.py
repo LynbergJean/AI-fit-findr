@@ -18,7 +18,6 @@ from html import escape
 
 from PIL import Image
 
-from wardrobe import photo_path
 
 THUMB_SIDE = 400
 
@@ -127,13 +126,39 @@ def photo_data_uri(photo: Image.Image) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+
+
+@lru_cache(maxsize=1024)
+def _file_data_uri(path: str, _modified: float) -> str:
+    """A catalog photo (already a small JPEG) as a data URI."""
+    with open(path, "rb") as f:
+        return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+
+
+def _listing_photo(listing: dict) -> str | None:
+    if not listing.get("image"):
+        return None
+    path = os.path.normpath(os.path.join(DATA_DIR, listing["image"]))
+    if not path.startswith(DATA_DIR + os.sep) or not os.path.exists(path):
+        return None
+    return _file_data_uri(path, os.path.getmtime(path))
+
+
 def _picture(item: dict) -> str:
-    path = photo_path(item)
-    if path:
+    """The piece's own photo, else its catalog photo, else a swatch of its colors."""
+    path = item.get("photo_path")
+    if path and os.path.exists(path):
         source = _thumbnail(path, os.path.getmtime(path))
         return (
             f'<div class="ff-photo"><img src="{source}" alt="{escape(item["name"])}" '
             'width="320" height="400" loading="lazy" decoding="async"></div>'
+        )
+    catalog = _listing_photo(item)
+    if catalog:
+        return (
+            f'<div class="ff-photo ff-photo--product"><img src="{catalog}" alt="{escape(item["name"])}" '
+            'width="384" height="512" loading="lazy" decoding="async"></div>'
         )
     return swatch(item.get("colors") or [], item.get("category", ""))
 
@@ -176,25 +201,6 @@ def _price(value) -> str:
 
 
 PLATFORM_NAMES = {"depop": "Depop", "thredup": "thredUP", "poshmark": "Poshmark"}
-
-
-DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-
-
-@lru_cache(maxsize=1024)
-def _file_data_uri(path: str, _modified: float) -> str:
-    """A catalog photo (already a small JPEG) as a data URI."""
-    with open(path, "rb") as f:
-        return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
-
-
-def _listing_photo(listing: dict) -> str | None:
-    if not listing.get("image"):
-        return None
-    path = os.path.normpath(os.path.join(DATA_DIR, listing["image"]))
-    if not path.startswith(DATA_DIR + os.sep) or not os.path.exists(path):
-        return None
-    return _file_data_uri(path, os.path.getmtime(path))
 
 
 def listing_card(listing: dict) -> str:
@@ -362,3 +368,50 @@ def inspiration_html(result: dict) -> str:
         if result["tip"] else ""
     )
     return f'<div class="ff-results"><h2 class="ff-sr-only">Matches from your wardrobe</h2>{summary}<ul class="ff-pieces">{"".join(rows)}</ul>{tip}</div>'
+
+
+# ── Page header and footer ────────────────────────────────────────────────────
+
+HERO_PICKS = ["fp_22181", "fp_10728", "fp_14577", "fp_15505", "fp_16094"]
+
+
+def hero_html(listings: list[dict]) -> str:
+    """The masthead: what FitFindr does, beside a fan of real listings on hang tags."""
+    by_id = {l["id"]: l for l in listings}
+    fan = []
+    for n, listing_id in enumerate(lid for lid in HERO_PICKS if lid in by_id):
+        listing = by_id[listing_id]
+        photo = _listing_photo(listing)
+        if not photo:
+            continue
+        price = _price(listing.get("price"))
+        fan.append(
+            f'<li class="ff-fan-card" style="--i:{n}">'
+            f'<img src="{photo}" alt="" width="384" height="512">'
+            f'<span class="ff-tag"><span class="ff-tag-hole" aria-hidden="true"></span>{price}</span></li>'
+        )
+    count = len(listings)
+    return f"""
+<header class="ff-hero">
+  <div class="ff-hero-top">
+    <p class="ff-label">FitFindr</p>
+    <p class="ff-demo-note">Demo shop: real photos, made-up prices</p>
+  </div>
+  <div class="ff-hero-body">
+    <div class="ff-hero-text">
+      <h1 class="ff-headline">Secondhand finds, styled with your own wardrobe.</h1>
+      <p class="ff-hero-sub">Search {count} secondhand listings, then see what to wear them with, using clothes you already own.</p>
+    </div>
+    <ul class="ff-fan" aria-hidden="true">{"".join(fan)}</ul>
+  </div>
+</header>
+"""
+
+
+FOOTER = """
+<footer class="ff-footer">
+  <p>Product photos from the <a href="https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset" target="_blank" rel="noopener">Fashion Product Images dataset</a> (Myntra catalog). Prices, sizes and sellers are made up for this demo.</p>
+  <p>Photos you upload stay in your browser session and are deleted when you leave. They're sent to Google Gemini to be described.</p>
+  <p><a href="https://github.com/LynbergJean/AI-fit-findr" target="_blank" rel="noopener">Source on GitHub</a></p>
+</footer>
+"""

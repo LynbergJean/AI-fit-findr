@@ -20,8 +20,8 @@ HEAD = """
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<meta name="theme-color" content="#F3F4F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1222" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F3F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D111F" media="(prefers-color-scheme: dark)">
 """
 
 FONT = ["Archivo", "ui-sans-serif", "system-ui", "sans-serif"]
@@ -29,16 +29,16 @@ FONT = ["Archivo", "ui-sans-serif", "system-ui", "sans-serif"]
 DENIM = gr.themes.Color(
     name="denim",
     c50="#EEF1FA", c100="#DCE2F4", c200="#B9C4E8", c300="#8E9DD6", c400="#6475BF",
-    c500="#4456A6", c600="#2F3F8F", c700="#283672", c800="#1F2A5A", c900="#171F44", c950="#0F1530",
+    c500="#4456A6", c600="#2D3C8C", c700="#283672", c800="#1F2A5A", c900="#171F44", c950="#0F1530",
 )
 
 FIXTURE = gr.themes.Color(
     name="fixture",
-    c50="#F3F4F7", c100="#ECEEF2", c200="#D9DCE4", c300="#BFC4D0", c400="#9AA0B2",
-    c500="#747B90", c600="#596079", c700="#444A5F", c800="#2A3048", c900="#161B2E", c950="#0E1222",
+    c50="#F2F3F5", c100="#ECEEF2", c200="#E1E4EA", c300="#BFC4D0", c400="#9AA0B2",
+    c500="#747B90", c600="#596079", c700="#444A5F", c800="#262C44", c900="#151A2C", c950="#0D111F",
 )
 
-INK = "#161B33"
+INK = "#14182E"
 
 
 def build_theme() -> gr.themes.Base:
@@ -53,31 +53,31 @@ def build_theme() -> gr.themes.Base:
         text_size=gr.themes.sizes.text_md,
     ).set(
         # page and surfaces
-        body_background_fill="#F3F4F7",
-        body_background_fill_dark="#0E1222",
+        body_background_fill="#F2F3F5",
+        body_background_fill_dark="#0D111F",
         body_text_color=INK,
         body_text_color_dark="#E9EBF3",
         body_text_color_subdued="#596079",
         body_text_color_subdued_dark="#A2A8BF",
         background_fill_primary="#FFFFFF",
-        background_fill_primary_dark="#161B2E",
-        background_fill_secondary="#F3F4F7",
+        background_fill_primary_dark="#151A2C",
+        background_fill_secondary="#F2F3F5",
         background_fill_secondary_dark="#11162A",
-        border_color_primary="#D9DCE4",
-        border_color_primary_dark="#2A3048",
-        color_accent="#2F3F8F",
+        border_color_primary="#E1E4EA",
+        border_color_primary_dark="#262C44",
+        color_accent="#2D3C8C",
         color_accent_soft="#EEF1FA",
         color_accent_soft_dark="#1F2A5A",
-        link_text_color="#2F3F8F",
+        link_text_color="#2D3C8C",
         link_text_color_dark="#9DB0FF",
         # blocks: flat panels with a hairline, no shadow
         block_background_fill="#FFFFFF",
-        block_background_fill_dark="#161B2E",
-        block_border_color="#D9DCE4",
-        block_border_color_dark="#2A3048",
+        block_background_fill_dark="#151A2C",
+        block_border_color="#E1E4EA",
+        block_border_color_dark="#262C44",
         block_border_width="1px",
         block_shadow="none",
-        block_radius="14px",
+        block_radius="16px",
         block_padding="16px",
         # labels read as plain field labels, not coloured pills
         block_label_background_fill="transparent",
@@ -103,7 +103,7 @@ def build_theme() -> gr.themes.Base:
         input_background_fill_dark="#11162A",
         input_border_color="#BFC4D0",
         input_border_color_dark="#3A4160",
-        input_border_color_focus="#2F3F8F",
+        input_border_color_focus="#2D3C8C",
         input_border_color_focus_dark="#9DB0FF",
         input_border_width="1px",
         input_shadow="none",
@@ -120,7 +120,7 @@ def build_theme() -> gr.themes.Base:
         button_large_text_size="16px",
         button_large_text_weight="600",
         button_primary_background_fill=INK,
-        button_primary_background_fill_hover="#2F3F8F",
+        button_primary_background_fill_hover="#2D3C8C",
         button_primary_background_fill_dark="#E9EBF3",
         button_primary_background_fill_hover_dark="#FFFFFF",
         button_primary_text_color="#FFFFFF",
@@ -130,7 +130,7 @@ def build_theme() -> gr.themes.Base:
         button_primary_shadow="none",
         button_secondary_background_fill="#FFFFFF",
         button_secondary_background_fill_hover="#ECEEF2",
-        button_secondary_background_fill_dark="#161B2E",
+        button_secondary_background_fill_dark="#151A2C",
         button_secondary_background_fill_hover_dark="#1F2540",
         button_secondary_text_color=INK,
         button_secondary_text_color_dark="#E9EBF3",
@@ -138,7 +138,7 @@ def build_theme() -> gr.themes.Base:
         button_secondary_border_color_dark="#3A4160",
         button_cancel_background_fill="#FFFFFF",
         button_cancel_background_fill_hover="#FDE7E5",
-        button_cancel_background_fill_dark="#161B2E",
+        button_cancel_background_fill_dark="#151A2C",
         button_cancel_text_color="#B42318",
         button_cancel_text_color_dark="#FF9C92",
         button_cancel_border_color="#E8B4AE",
@@ -163,14 +163,14 @@ def build_theme() -> gr.themes.Base:
         checkbox_background_color_selected_dark=INK,
         checkbox_border_color_selected="#FFFFFF",
         checkbox_border_color_selected_dark=INK,
-        slider_color="#2F3F8F",
+        slider_color="#2D3C8C",
         slider_color_dark="#9DB0FF",
         # chat bubbles
         chatbot_text_size="16px",
         panel_background_fill="#FFFFFF",
-        panel_background_fill_dark="#161B2E",
-        panel_border_color="#D9DCE4",
-        panel_border_color_dark="#2A3048",
+        panel_background_fill_dark="#151A2C",
+        panel_border_color="#E1E4EA",
+        panel_border_color_dark="#262C44",
         layout_gap="18px",
         section_header_text_weight="600",
         shadow_drop="none",
@@ -187,4 +187,5 @@ def css() -> str:
 
 def launch_kwargs() -> dict:
     """Everything demo.launch() needs for the look. Gradio 6 takes these at launch, not in gr.Blocks."""
-    return {"theme": build_theme(), "css": css(), "head": HEAD}
+    # footer_links=[] hides Gradio's own footer; the app has its own, with credits
+    return {"theme": build_theme(), "css": css(), "head": HEAD, "footer_links": []}

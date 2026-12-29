@@ -272,8 +272,14 @@ def main():
     else:
         tags = tag_all(items, {k: v["condition"] for k, v in details.items()})
 
+    # Photos used by the example wardrobe stay out of the shop: you'd be offered your own clothes
+    with open(os.path.join(ROOT, "data", "wardrobe_schema.json")) as f:
+        in_wardrobe = {i.get("image") for i in json.load(f)["example_wardrobe"]["items"]}
+
     listings = []
     for item in items:
+        if f"catalog/{item['item_id']}.jpg" in in_wardrobe:
+            continue
         tag = tags.get(str(item["item_id"]))
         if tag is None and not args.no_tag:
             continue  # untagged: leave it out rather than show a bare dataset name

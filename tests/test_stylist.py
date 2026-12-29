@@ -44,10 +44,10 @@ def test_occasion_uses_only_owned_items(replies):
 
     assert [o["title"] for o in result["outfits"]] == ["Easy"]
     assert names(result["outfits"][0]["items"]) == [
-        "White ribbed tank top", "Baggy straight-leg jeans, dark wash",
+        "White graphic tee", "Dark wash slim jeans",
     ]
     prompt = sent[0]["parts"][0]
-    assert "brunch" in prompt and "10. Black crossbody bag" in prompt
+    assert "brunch" in prompt and "10. Aviator sunglasses" in prompt
 
 
 def test_occasion_needs_clothes_and_an_occasion(replies):
@@ -75,7 +75,7 @@ def test_errors_are_shown_in_the_page():
 def test_chat_can_plan_for_an_occasion(replies):
     replies({"outfits": [{"title": "Easy", "items": [1, 3], "why": "Works."}], "missing": "A blazer"})
     out = agent._execute_tool("outfits_for_occasion", {"occasion": "brunch"}, {"wardrobe": WARDROBE})
-    assert "White ribbed tank top" in out and "A blazer" in out
+    assert "White graphic tee" in out and "A blazer" in out
 
 
 def test_new_item_photo_is_sent_and_matched(replies, photo):
@@ -87,7 +87,7 @@ def test_new_item_photo_is_sent_and_matched(replies, photo):
 
     prompt, image = sent[0]["parts"]
     assert "the shoes" in prompt and image.size == (400, 200)
-    for text in ("Pairs well", "Burgundy loafers", "Wide-leg khaki trousers", "already own", "Black combat boots"):
+    for text in ("Pairs well", "Burgundy loafers", "Beige chinos", "already own", "Brown suede chukkas"):
         assert text in html
 
 

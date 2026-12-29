@@ -16,9 +16,9 @@ sys.modules["embeddings"] = embeddings
 
 @pytest.fixture(autouse=True)
 def wardrobe_dir(tmp_path, monkeypatch):
-    path = tmp_path / "wardrobe"
-    monkeypatch.setenv("FITFINDR_WARDROBE_DIR", str(path))
-    return path
+    """A wardrobe folder for the test. FITFINDR_WARDROBE_DIR is cleared, so the app uses private folders."""
+    monkeypatch.delenv("FITFINDR_WARDROBE_DIR", raising=False)
+    return str(tmp_path / "wardrobe")
 
 
 @pytest.fixture

@@ -89,7 +89,7 @@ def test_results_keep_the_heading_order():
 
 def test_theme_and_styles_load():
     kwargs = theme.launch_kwargs()
-    assert set(kwargs) == {"theme", "css", "head"}
+    assert set(kwargs) == {"theme", "css", "head", "footer_links"} and kwargs["footer_links"] == []
     assert ".ff-tag" in kwargs["css"] and "Archivo" in kwargs["head"]
 
 
