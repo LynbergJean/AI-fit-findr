@@ -99,7 +99,8 @@ def build_index():
 def _remove_stale(index, current_ids: set[str]) -> None:
     """Delete vectors for listings that are no longer in listings.json, so search can't return them."""
     try:
-        stale = [vid for page in index.list() for vid in page if vid not in current_ids]
+        ids = (getattr(item, "id", item) for page in index.list() for item in page)  # strings or ListItems
+        stale = [vid for vid in ids if vid not in current_ids]
     except Exception as e:  # listing IDs isn't available on every index type
         print(f"Couldn't check for old listings in the index: {e}")
         return

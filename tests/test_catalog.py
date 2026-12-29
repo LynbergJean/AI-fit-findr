@@ -46,3 +46,25 @@ def test_listing_card_shows_the_photo_instead_of_a_swatch():
 def test_photo_paths_stay_inside_the_data_folder():
     assert cards._listing_photo({"image": "../../README.md"}) is None
     assert cards._listing_photo({"image": "catalog/missing.jpg"}) is None
+
+
+def test_old_listings_are_removed_from_the_index():
+    import importlib.util
+    import types
+
+    # conftest swaps in a stub for embeddings; load the real file for this one test
+    spec = importlib.util.spec_from_file_location("real_embeddings", os.path.join(os.path.dirname(cards.DATA_DIR), "embeddings.py"))
+    embeddings = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(embeddings)
+
+    class Item:  # Pinecone 11 lists IDs as objects; older versions as plain strings
+        def __init__(self, id):
+            self.id = id
+
+    deleted = []
+    index = types.SimpleNamespace(
+        list=lambda: iter([[Item("fp_1"), Item("lst_001")], ["lst_002", "fp_2"]]),
+        delete=lambda ids: deleted.extend(ids),
+    )
+    embeddings._remove_stale(index, {"fp_1", "fp_2"})
+    assert deleted == ["lst_001", "lst_002"]
