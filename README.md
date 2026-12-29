@@ -13,8 +13,13 @@ Fit-Findr/
 │   └── data_loader.py         # Helper functions for loading data
 ├── agent.py                   # ReAct-style conversational agent
 ├── app.py                     # Gradio chat UI
+├── cards.py                   # Picture cards for wardrobe items
 ├── embeddings.py              # Pinecone vector index + semantic search
+├── llm.py                     # Shared Gemini setup
 ├── tools.py                   # Agent tools (search, outfit, fit card)
+├── vision.py                  # Identifies clothes in photos
+├── wardrobe.py                # Saves the user's own wardrobe
+├── tests/                     # Offline tests (no API keys needed)
 ├── planning.md                # Architecture & design decisions
 └── requirements.txt           # Python dependencies
 ```
@@ -30,6 +35,8 @@ Create a `.env` file with your API keys:
 GEMINI_API_KEY=your_key_here
 PINECONE_API_KEY=your_key_here
 ```
+
+`GEMINI_MODEL` is optional and switches to another Gemini model (default: `gemini-2.5-flash`).
 
 ## Usage
 
@@ -49,13 +56,25 @@ python agent.py
 
 Each listing has: `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, and `platform`.
 
-## Wardrobe
+## Your Wardrobe
+
+In the **My wardrobe** tab, upload photos of your clothes. Gemini lists each piece it sees with a category, colors and style tags, and you can fix or remove anything it gets wrong. Choose **My wardrobe** under "Style with" to use your own clothes for outfit ideas.
+
+Photos are sent to Google Gemini to be identified. They are saved only on your computer, in `data/my_wardrobe/`, which git ignores. There are no accounts, so anyone using the same running copy shares one wardrobe. Set `FITFINDR_WARDROBE_DIR` to save it somewhere else.
+
+### Wardrobe format
 
 `data/wardrobe_schema.json` defines how a user's existing wardrobe is represented. It includes:
 
 - `schema`: field definitions for a wardrobe item
 - `example_wardrobe`: a sample wardrobe with 10 items
 - `empty_wardrobe`: a starting template for a new user
+
+## Tests
+
+```bash
+python -m pytest
+```
 
 ## How It Works
 
