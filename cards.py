@@ -56,9 +56,9 @@ GARMENT_PATHS = {
 }
 
 VERDICT = {
-    "great": ("Pairs well with your wardrobe", "ff-verdict--great", '<path d="m5 12 4 4 10-10"/>'),
-    "okay": ("Pairs with some of your wardrobe", "ff-verdict--okay", '<path d="M5 12h14"/>'),
-    "poor": ("Hard to pair with your wardrobe", "ff-verdict--poor", '<path d="m6 6 12 12M18 6 6 18"/>'),
+    "great": ("Pairs well with this closet", "ff-verdict--great", '<path d="m5 12 4 4 10-10"/>'),
+    "okay": ("Pairs with some of this closet", "ff-verdict--okay", '<path d="M5 12h14"/>'),
+    "poor": ("Hard to pair with this closet", "ff-verdict--poor", '<path d="m6 6 12 12M18 6 6 18"/>'),
 }
 VERDICT_TEXT = {key: text for key, (text, _, _) in VERDICT.items()}
 
@@ -260,25 +260,53 @@ def _shelves(items: list[dict]) -> str:
 
 
 def wardrobe_html(wardrobe: dict, example: dict | None = None) -> str:
-    """The whole wardrobe, grouped by category. While it's empty, show the example one instead."""
+    """Someone's own closet, grouped by category. While it's empty, preview the demo closet."""
     items = wardrobe["items"]
     if not items:
         html = empty_state(
-            "Your wardrobe is empty",
-            "Add a few photos of your clothes on the left. One photo can show several pieces, and each one gets its own card here.",
+            "Your closet is empty",
+            "Add photos of your clothes on the left. One photo can show several pieces, and each one gets its own card here. "
+            "Only you can see them.",
         )
         if example and example.get("items"):
             html += (
                 '<div class="ff-wardrobe ff-wardrobe--example">'
-                '<h2 class="ff-section-title">Until then, FitFindr styles with this example wardrobe</h2>'
+                '<h2 class="ff-section-title">Until you add your own, FitFindr styles with this demo closet</h2>'
                 f'{_shelves(example["items"])}</div>'
             )
         return html
     total = len(items)
     return (
-        f'<div class="ff-wardrobe"><h2 class="ff-section-title">{total} piece{"s" if total != 1 else ""}</h2>'
+        f'<div class="ff-wardrobe"><h2 class="ff-section-title">{total} piece{"s" if total != 1 else ""} in your closet</h2>'
         f"{_shelves(items)}</div>"
     )
+
+
+def _pieces(count: int) -> str:
+    return f"{count} piece{'s' if count != 1 else ''}"
+
+
+def closet_banner(own_count: int, is_demo: bool) -> str:
+    """Whose clothes FitFindr is styling with right now."""
+    if not is_demo:
+        badge, title = '<span class="ff-closet-badge ff-closet-badge--yours">Your closet</span>', "Styling with your clothes"
+        body = f"{_pieces(own_count)} from your photos. Only you can see them."
+    elif own_count:
+        badge, title = '<span class="ff-closet-badge">Demo closet</span>', "Styling with the demo closet"
+        body = f"Your own closet has {_pieces(own_count)}. Switch back whenever you like."
+    else:
+        badge, title = '<span class="ff-closet-badge">Demo closet</span>', "You’re trying FitFindr with a demo closet"
+        body = "13 sample pieces, so every feature works right away. Add photos of your own clothes to style with them instead."
+    return (
+        f'<div class="ff-closet" aria-live="polite">{badge}'
+        f'<div><p class="ff-closet-title">{title}</p><p class="ff-closet-body">{body}</p></div></div>'
+    )
+
+
+def source_note(is_demo: bool, count: int) -> str:
+    """A line on each result saying which closet it was made from."""
+    where = "the demo closet" if is_demo else "your closet"
+    return f'<p class="ff-source">Made from {where} ({_pieces(count)})</p>'
 
 
 # ── Outfits ───────────────────────────────────────────────────────────────────
@@ -301,13 +329,13 @@ def occasion_html(result: dict) -> str:
     """Outfits for an occasion, and what the wardrobe is missing for it."""
     boards = outfits_html(result["outfits"])
     html = boards or (
-        '<div class="ff-note"><p class="ff-note-title">Nothing in this wardrobe suits that occasion</p>'
-        "<p>Try the example wardrobe, or describe the occasion more loosely.</p></div>"
+        '<div class="ff-note"><p class="ff-note-title">Nothing in this closet suits that occasion</p>'
+        "<p>Describe the occasion more loosely, or try the other closet.</p></div>"
     )
     if result["missing"]:
         html += (
             f'<section class="ff-board ff-board--gap"><div class="ff-gap-row">{_gap_tile("Missing")}'
-            f'<div><h3 class="ff-board-title">Missing from your wardrobe</h3>'
+            f'<div><h3 class="ff-board-title">Missing from this closet</h3>'
             f'<p class="ff-board-why">{escape(result["missing"])}</p></div></div></section>'
         )
     return f'<div class="ff-results"><h2 class="ff-sr-only">Outfit ideas</h2>{html}</div>'
@@ -336,7 +364,7 @@ def new_item_html(result: dict, photo_uri: str | None = None) -> str:
     )
     if result["similar"]:
         html += (
-            '<section class="ff-board ff-board--warn"><h3 class="ff-board-title">You already own something similar</h3>'
+            '<section class="ff-board ff-board--warn"><h3 class="ff-board-title">This closet already has something similar</h3>'
             '<p class="ff-board-why">Buying this adds less than it seems: these pieces already do the same job.</p>'
             f'{item_grid(result["similar"])}</section>'
         )
@@ -356,7 +384,7 @@ def inspiration_html(result: dict) -> str:
             badge = f'<span class="ff-match ff-match--{piece["closeness"]}">{label}</span>'
         else:
             tile = _gap_tile("Nothing like it")
-            badge = '<span class="ff-match ff-match--none">Not in your wardrobe</span>'
+            badge = '<span class="ff-match ff-match--none">Not in this closet</span>'
         note = f'<p class="ff-board-why">{escape(piece["note"])}</p>' if piece["note"] else ""
         rows.append(
             f'<li class="ff-piece"><div class="ff-piece-tile">{tile}</div>'
@@ -367,7 +395,7 @@ def inspiration_html(result: dict) -> str:
         f'<div class="ff-note"><p class="ff-note-title">Styling tip</p><p>{escape(result["tip"])}</p></div>'
         if result["tip"] else ""
     )
-    return f'<div class="ff-results"><h2 class="ff-sr-only">Matches from your wardrobe</h2>{summary}<ul class="ff-pieces">{"".join(rows)}</ul>{tip}</div>'
+    return f'<div class="ff-results"><h2 class="ff-sr-only">Matches from this closet</h2>{summary}<ul class="ff-pieces">{"".join(rows)}</ul>{tip}</div>'
 
 
 # ── Page header and footer ────────────────────────────────────────────────────

@@ -78,13 +78,13 @@ def test_one_bad_photo_does_not_lose_the_others(sees, photo, tmp_path, wardrobe_
     sees(SHIRT)
     bad = tmp_path / "bad.jpg"
     bad.write_text("x")
-    _, status, choice, _, _ = app.on_add_photos([str(bad), photo], app.EXAMPLE_WARDROBE, wardrobe_dir)
+    _, status, use_demo, banner, *_ = app.on_add_photos([str(bad), photo], wardrobe_dir)
     assert "Navy tee" in status and "bad.jpg" in status
-    assert choice == app.MY_WARDROBE
+    assert use_demo is False and "Styling with your clothes" in banner
     assert len(wardrobe.load_wardrobe(wardrobe_dir)["items"]) == 1
 
 
-def test_chat_follows_the_wardrobe_choice(monkeypatch):
+def test_chat_follows_the_closet_in_use(monkeypatch, sees, photo, wardrobe_dir):
     seen = []
 
     def fake_agent(user_message, conversation_history, state):
@@ -92,9 +92,12 @@ def test_chat_follows_the_wardrobe_choice(monkeypatch):
         return "ok", conversation_history, state
 
     monkeypatch.setattr(app, "run_agent", fake_agent)
-    _, _, state, _ = app.respond("hi", [], app.EXAMPLE_WARDROBE, 3, {})
-    app.respond("hi", [], app.MY_WARDROBE, 3, state)
-    assert seen == [13, 0]
+    _, _, state, _ = app.respond("hi", [], 3, {}, wardrobe_dir)  # nothing added yet: demo closet
+    sees(SHIRT)
+    wardrobe.add_photo(photo, wardrobe_dir)
+    app.respond("hi", [], 3, state, wardrobe_dir)  # their own closet
+    app.respond("hi", [], 3, state, wardrobe_dir, True)  # chose the demo
+    assert seen == [13, 1, 13]
 
 
 def test_cards_escape_item_names():

@@ -207,69 +207,107 @@
   }
 }
 
-/* ── Settings toolbar ─────────────────────────────────────────────────────── */
+/* ── Closet bar: whose clothes FitFindr is styling with, plus creativity ──── */
 
-#ff-settings {
-  gap: 0 !important;
+#ff-closet-bar {
+  gap: 8px 24px !important;
   margin: 8px 0 4px;
-  padding: 6px 8px;
+  padding: 16px 18px;
   background: var(--ff-surface);
   border: 1px solid var(--ff-line);
   border-radius: var(--ff-radius-panel);
   align-items: center;
 }
 
-#ff-settings > *,
-#ff-settings .form,
-#ff-settings .block {
+#ff-closet-bar .block,
+#ff-closet-bar .form,
+#ff-closet-bar .styler {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
-#ff-settings .form { flex-wrap: wrap; gap: 0 !important; }
-#ff-settings .form > * { flex: 1 1 300px; min-width: 0; }
+#ff-closet-status { gap: 12px !important; }
 
-/* "Style with" reads as one line: label, then a segmented control */
-#ff-style-with {
-  display: flex !important;
+.ff-closet {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+/* demo or yours: a small garment-label badge, so the mode reads at a glance */
+.ff-closet-badge {
+  flex: none;
+  margin-top: 2px;
+  padding: 4px 10px;
+  border: 1.5px dashed var(--ff-line-strong);
+  border-radius: 4px;
+  color: var(--ff-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variation-settings: "wdth" 112;
+  white-space: nowrap;
+}
+
+.ff-closet-badge--yours {
+  border: 1.5px solid var(--ff-ink);
+  background: var(--ff-ink);
+  color: var(--ff-page);
+}
+
+.ff-closet-title {
+  margin: 0;
+  color: var(--ff-ink);
+  font-size: 17px;
+  font-weight: 800;
+  font-variation-settings: "wdth" 110;
+  letter-spacing: -0.01em;
+}
+
+.ff-closet-body {
+  margin: 2px 0 0;
+  max-width: 60ch;
+  color: var(--ff-muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+#ff-closet-actions {
+  gap: 8px !important;
+  padding-left: 2px;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 8px 10px !important;
-}
-#ff-style-with > span,
-#ff-style-with [data-testid="block-info"] { margin: 0 !important; }
-
-#ff-style-with .wrap {
-  display: inline-flex !important;
-  flex-wrap: nowrap !important;
-  gap: 0 !important;
-  padding: 3px;
-  background: var(--ff-page);
-  border: 1px solid var(--ff-line);
-  border-radius: 12px;
 }
 
-#ff-style-with label {
+#ff-closet-actions button {
+  flex: none !important;
+  width: auto !important;
+  min-width: 0 !important;
+  white-space: nowrap;
   min-height: 40px;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--ff-muted) !important;
+  padding: 8px 16px !important;
+  border-radius: 10px !important;
+  font-size: 14.5px;
+}
+
+/* which closet a result was made from */
+.ff-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  color: var(--ff-muted);
+  font-size: 13.5px;
   font-weight: 600;
 }
 
-#ff-style-with label.selected,
-#ff-style-with label:has(input:checked) {
-  background: var(--ff-surface) !important;
-  color: var(--ff-ink) !important;
-  box-shadow: 0 1px 2px rgba(20, 24, 46, 0.12), 0 0 0 1px var(--ff-line) !important;
+.ff-source::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ff-denim);
 }
-
-#ff-style-with input[type="radio"] { display: none; }
 
 #ff-creativity { padding: 8px 14px !important; }
 #ff-creativity input[type="number"],
@@ -1013,7 +1051,6 @@
   .ff-piece { grid-template-columns: 80px minmax(0, 1fr); gap: 14px; padding: 12px 14px; }
   .ff-board, .ff-shelf { padding: 16px; }
   #ff-tabs [role="tab"] { padding: 10px 12px !important; white-space: nowrap; font-size: 15px; }
-  #ff-style-with label { padding: 8px 12px !important; }
   .ff-fan-card { width: 28%; left: calc(var(--i) * 16%); }
 }
 
