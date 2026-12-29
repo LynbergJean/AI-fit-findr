@@ -43,6 +43,8 @@ COLOR_HEX = {
     "washed grey": "#A3A6AC", "white": "#F7F7F5", "wine": "#6A1E33", "yellow": "#E8C547",
     "denim": "#4A6A9B", "light wash": "#9BB4D2", "dark wash": "#26375E", "maroon": "#6A1E2A",
     "coral": "#E8775F", "lilac": "#C3AEDB", "taupe": "#9A8B7C", "multicolor": "#9096A0",
+    "multi": "#9096A0", "navy blue": "#1F2A4F", "mint green": "#A8D8BE", "dark grey": "#4B4F57",
+    "magenta": "#C2337A", "maroon red": "#7A1F2A", "light grey": "#C9CCD2", "off white": "#F2EFE6",
 }
 FALLBACK_HEX = "#B3B8C4"
 
@@ -176,16 +178,44 @@ def _price(value) -> str:
 PLATFORM_NAMES = {"depop": "Depop", "thredup": "thredUP", "poshmark": "Poshmark"}
 
 
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+
+
+@lru_cache(maxsize=1024)
+def _file_data_uri(path: str, _modified: float) -> str:
+    """A catalog photo (already a small JPEG) as a data URI."""
+    with open(path, "rb") as f:
+        return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+
+
+def _listing_photo(listing: dict) -> str | None:
+    if not listing.get("image"):
+        return None
+    path = os.path.normpath(os.path.join(DATA_DIR, listing["image"]))
+    if not path.startswith(DATA_DIR + os.sep) or not os.path.exists(path):
+        return None
+    return _file_data_uri(path, os.path.getmtime(path))
+
+
 def listing_card(listing: dict) -> str:
-    """A secondhand listing, with its price on a hang tag."""
+    """A secondhand listing: its photo (or a swatch), with the price on a hang tag."""
     price = _price(listing.get("price"))
     tag = f'<span class="ff-tag"><span class="ff-tag-hole" aria-hidden="true"></span>{price}</span>' if price else ""
+    photo = _listing_photo(listing)
+    if photo:
+        media = (
+            f'<div class="ff-listing-media"><div class="ff-photo ff-photo--product">'
+            f'<img src="{photo}" alt="{escape(listing.get("title", ""))}" width="384" height="512" decoding="async">'
+            f"</div>{tag}</div>"
+        )
+    else:
+        media = swatch(listing.get("colors") or [], listing.get("category", ""), tag)
     platform = PLATFORM_NAMES.get(str(listing.get("platform", "")).lower(), listing.get("platform", ""))
     condition = listing.get("condition")
     where = escape(platform + (f", {condition} condition" if condition else ""))
     brand = f'<span class="ff-listing-brand">{escape(listing["brand"])}</span>' if listing.get("brand") else ""
     return (
-        f'<article class="ff-listing">{swatch(listing.get("colors") or [], listing.get("category", ""), tag)}'
+        f'<article class="ff-listing">{media}'
         f'<div class="ff-listing-body">{brand}<h3 class="ff-listing-title">{escape(listing.get("title", ""))}</h3>'
         f'<p class="ff-listing-meta">Size {escape(str(listing.get("size", "")))}</p>'
         f'<p class="ff-listing-meta">{where}</p></div></article>'
