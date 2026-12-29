@@ -803,30 +803,6 @@
     "source_id": 11332
   },
   {
-    "id": "fp_11334",
-    "title": "Benetton Washed Navy Blue Jeans — Navy",
-    "description": "These washed navy blue jeans feature a classic straight cut and subtle fading for an effortless casual look. They are in excellent, barely worn condition.",
-    "category": "bottoms",
-    "style_tags": [
-      "casual",
-      "denim",
-      "classic",
-      "menswear",
-      "everyday"
-    ],
-    "size": "W34 L32",
-    "condition": "excellent",
-    "price": 43.0,
-    "colors": [
-      "navy",
-      "blue"
-    ],
-    "brand": "United Colors of Benetton",
-    "platform": "thredUp",
-    "image": "catalog/11334.jpg",
-    "source_id": 11334
-  },
-  {
     "id": "fp_11340",
     "title": "Lee Chicago Fit Jeans — Blue",
     "description": "Classic blue denim jeans featuring a comfortable fit and straight legs. These trousers are in excellent, barely worn condition.",
@@ -1151,29 +1127,6 @@
     "platform": "depop",
     "image": "catalog/12035.jpg",
     "source_id": 12035
-  },
-  {
-    "id": "fp_12170",
-    "title": "Basics Slim Fit Shirt — Solid White",
-    "description": "A clean solid white slim fit shirt with a classic collar and front button placket. This piece is in excellent, barely worn condition.",
-    "category": "tops",
-    "style_tags": [
-      "minimal",
-      "classic",
-      "casual",
-      "business casual",
-      "everyday"
-    ],
-    "size": "S",
-    "condition": "excellent",
-    "price": 14.0,
-    "colors": [
-      "white"
-    ],
-    "brand": "Basics",
-    "platform": "depop",
-    "image": "catalog/12170.jpg",
-    "source_id": 12170
   },
   {
     "id": "fp_12176",
@@ -3230,29 +3183,6 @@
     "source_id": 14936
   },
   {
-    "id": "fp_14943",
-    "title": "Status Quo Striped T-Shirt — Black & White",
-    "description": "Features a bold black and white striped pattern with a contrasting white collar and graphic chest embroidery. This piece is in excellent, barely worn condition.",
-    "category": "tops",
-    "style_tags": [
-      "casual",
-      "classic",
-      "sporty",
-      "everyday"
-    ],
-    "size": "L",
-    "condition": "excellent",
-    "price": 23.0,
-    "colors": [
-      "black",
-      "white"
-    ],
-    "brand": "Status Quo",
-    "platform": "poshmark",
-    "image": "catalog/14943.jpg",
-    "source_id": 14943
-  },
-  {
     "id": "fp_14951",
     "title": "Status Quo Striped T-Shirt — Maroon & White",
     "description": "A classic long-sleeve polo tee featuring bold maroon and white stripes with a buttoned collar and chest graphic. This piece is in good condition with light signs of wear.",
@@ -3584,31 +3514,6 @@
     "source_id": 15070
   },
   {
-    "id": "fp_15072",
-    "title": "Ganuchi Men Casual Shoe — Brown",
-    "description": "Classic brown casual shoes featuring a lace-up design, contrast stitching, and a ridged white sole. Shows fair condition with visible wear such as fading throughout.",
-    "category": "shoes",
-    "style_tags": [
-      "casual",
-      "menswear",
-      "earth tones",
-      "classic",
-      "everyday"
-    ],
-    "size": "US 9",
-    "condition": "fair",
-    "price": 26.0,
-    "colors": [
-      "brown",
-      "white",
-      "black"
-    ],
-    "brand": "Ganuchi",
-    "platform": "depop",
-    "image": "catalog/15072.jpg",
-    "source_id": 15072
-  },
-  {
     "id": "fp_15112",
     "title": "Arrow TR Finish Trousers — Olive",
     "description": "Sharp olive trousers featuring a classic tailored cut and clean lines. These pants are in excellent, barely worn condition.",
@@ -3722,30 +3627,6 @@
     "platform": "thredUp",
     "image": "catalog/15160.jpg",
     "source_id": 15160
-  },
-  {
-    "id": "fp_15177",
-    "title": "Arrow Sport Zip Sweater — Navy Blue",
-    "description": "This solid navy blue zip sweater features a high collar and a contrasting white letter \"A\" patch on the chest. It is in fair condition with visible wear such as fading.",
-    "category": "outerwear",
-    "style_tags": [
-      "casual",
-      "cozy",
-      "classic",
-      "sporty",
-      "menswear"
-    ],
-    "size": "XXL",
-    "condition": "fair",
-    "price": 48.0,
-    "colors": [
-      "navy blue",
-      "white"
-    ],
-    "brand": "Arrow Sport",
-    "platform": "poshmark",
-    "image": "catalog/15177.jpg",
-    "source_id": 15177
   },
   {
     "id": "fp_15185",
@@ -3864,30 +3745,6 @@
     "platform": "thredUp",
     "image": "catalog/15243.jpg",
     "source_id": 15243
-  },
-  {
-    "id": "fp_15246",
-    "title": "Adidas Gazelle 2 Sneakers — White & Black",
-    "description": "These classic casual sneakers feature a clean white leather upper complemented by contrasting black soles and iconic gold lettering. They are in excellent, barely worn condition with crisp details throughout.",
-    "category": "shoes",
-    "style_tags": [
-      "casual",
-      "streetwear",
-      "athletic",
-      "retro",
-      "everyday"
-    ],
-    "size": "US 8.5",
-    "condition": "excellent",
-    "price": 35.0,
-    "colors": [
-      "white",
-      "black"
-    ],
-    "brand": "ADIDAS",
-    "platform": "depop",
-    "image": "catalog/15246.jpg",
-    "source_id": 15246
   },
   {
     "id": "fp_15258",
@@ -4338,30 +4195,6 @@
     "source_id": 15555
   },
   {
-    "id": "fp_15600",
-    "title": "Nike Hoodie — Grey",
-    "description": "Classic grey pullover hoodie featuring an adjustable drawstring hood, front kangaroo pocket, and the Nike swoosh logo on the chest. In good condition with light signs of wear.",
-    "category": "tops",
-    "style_tags": [
-      "athletic",
-      "casual",
-      "cozy",
-      "everyday",
-      "sporty"
-    ],
-    "size": "L",
-    "condition": "good",
-    "price": 16.0,
-    "colors": [
-      "heather grey",
-      "white"
-    ],
-    "brand": "Nike",
-    "platform": "depop",
-    "image": "catalog/15600.jpg",
-    "source_id": 15600
-  },
-  {
     "id": "fp_15603",
     "title": "Nike Men Football Soccer Black Jacket — Black",
     "description": "Sleek black Nike zip-up jacket featuring a high collar, white piping details, and the classic embroidered logo on the chest. This piece is in excellent, barely worn condition with no signs of wear.",
@@ -4530,29 +4363,6 @@
     "source_id": 15934
   },
   {
-    "id": "fp_15938",
-    "title": "Turtle Leather Belt — Brown",
-    "description": "This brown leather belt features a sleek silver-tone metal buckle and a clean casual cut. It is in excellent, barely worn condition with minimal signs of use.",
-    "category": "accessories",
-    "style_tags": [
-      "casual",
-      "classic",
-      "menswear",
-      "everyday",
-      "earth tones"
-    ],
-    "size": "M",
-    "condition": "excellent",
-    "price": 18.0,
-    "colors": [
-      "brown"
-    ],
-    "brand": "Turtle",
-    "platform": "depop",
-    "image": "catalog/15938.jpg",
-    "source_id": 15938
-  },
-  {
     "id": "fp_16005",
     "title": "Turtle Stripes Sweater — Grey Striped",
     "description": "This grey striped sleeveless sweater features a mock neck with a partial zip front and ribbed trim. It is in good condition with only light signs of wear.",
@@ -4622,29 +4432,6 @@
     "platform": "poshmark",
     "image": "catalog/1603.jpg",
     "source_id": 1603
-  },
-  {
-    "id": "fp_16071",
-    "title": "Highlander Solid Beige Trouser — Beige",
-    "description": "Solid beige trousers featuring a clean straight cut and classic pocket styling. They are in good condition with only light signs of wear.",
-    "category": "bottoms",
-    "style_tags": [
-      "casual",
-      "minimal",
-      "classic",
-      "business casual",
-      "earth tones"
-    ],
-    "size": "W33 L30",
-    "condition": "good",
-    "price": 40.0,
-    "colors": [
-      "beige"
-    ],
-    "brand": "Highlander",
-    "platform": "thredUp",
-    "image": "catalog/16071.jpg",
-    "source_id": 16071
   },
   {
     "id": "fp_16093",
@@ -5093,27 +4880,6 @@
     "source_id": 16621
   },
   {
-    "id": "fp_16861",
-    "title": "Idee Men Funky Eyewear Sunglasses — Brown",
-    "description": "These brown sunglasses feature a classic wire frame design with gradient lenses and temple detailing. They are in fair condition with visible wear such as fading.",
-    "category": "accessories",
-    "style_tags": [
-      "casual",
-      "vintage",
-      "menswear"
-    ],
-    "size": "One Size",
-    "condition": "fair",
-    "price": 15.0,
-    "colors": [
-      "brown"
-    ],
-    "brand": "Idee",
-    "platform": "depop",
-    "image": "catalog/16861.jpg",
-    "source_id": 16861
-  },
-  {
     "id": "fp_16903",
     "title": "Status Quo Sweatshirt — Dark Grey",
     "description": "Solid dark grey zip-up hoodie featuring a graphic number five print on the chest. This piece is in excellent, barely worn condition.",
@@ -5546,28 +5312,6 @@
     "platform": "depop",
     "image": "catalog/17900.jpg",
     "source_id": 17900
-  },
-  {
-    "id": "fp_17911",
-    "title": "Nike Sptcas Black Jacket — Black",
-    "description": "This black puffer jacket features a chevron quilted pattern, zip front, and a cozy high collar. It is in good condition with only light signs of wear.",
-    "category": "outerwear",
-    "style_tags": [
-      "athletic",
-      "sporty",
-      "casual",
-      "everyday"
-    ],
-    "size": "XS",
-    "condition": "good",
-    "price": 26.0,
-    "colors": [
-      "black"
-    ],
-    "brand": "Nike",
-    "platform": "depop",
-    "image": "catalog/17911.jpg",
-    "source_id": 17911
   },
   {
     "id": "fp_17917",
@@ -6598,31 +6342,6 @@
     "source_id": 19420
   },
   {
-    "id": "fp_19429",
-    "title": "Quiksilver Red Check Shirt — Red",
-    "description": "Classic red plaid long-sleeve button-down shirt with contrasting patterned cuffs and a buttoned front. In good condition with light signs of wear.",
-    "category": "tops",
-    "style_tags": [
-      "casual",
-      "classic",
-      "menswear",
-      "everyday",
-      "layering"
-    ],
-    "size": "XXL",
-    "condition": "good",
-    "price": 23.0,
-    "colors": [
-      "red",
-      "black",
-      "white"
-    ],
-    "brand": "Quiksilver",
-    "platform": "depop",
-    "image": "catalog/19429.jpg",
-    "source_id": 19429
-  },
-  {
     "id": "fp_19448",
     "title": "Quiksilver Striped T-Shirt — Cream",
     "description": "Quiksilver cream striped t-shirt featuring a collared neckline and bold multi-color stripes with front graphic text. Shows good condition with light signs of wear.",
@@ -6924,29 +6643,6 @@
     "platform": "poshmark",
     "image": "catalog/19614.jpg",
     "source_id": 19614
-  },
-  {
-    "id": "fp_19627",
-    "title": "Benetton Printed T-Shirt — White",
-    "description": "A classic white crew neck t-shirt featuring a bold black graphic print across the chest. It is in excellent, barely worn condition with no visible flaws.",
-    "category": "tops",
-    "style_tags": [
-      "casual",
-      "minimal",
-      "everyday",
-      "menswear"
-    ],
-    "size": "S",
-    "condition": "excellent",
-    "price": 39.0,
-    "colors": [
-      "white",
-      "black"
-    ],
-    "brand": "United Colors of Benetton",
-    "platform": "thredUp",
-    "image": "catalog/19627.jpg",
-    "source_id": 19627
   },
   {
     "id": "fp_19663",

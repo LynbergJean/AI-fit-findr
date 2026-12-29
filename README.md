@@ -75,14 +75,18 @@ Each step is cached, so a rerun only downloads or describes what's missing. Each
 
 In the **My wardrobe** tab, upload photos of your clothes. Gemini lists each piece it sees with a category, colors and style tags, and you can fix or remove anything it gets wrong. Choose **My wardrobe** under "Style with" to use your own clothes for outfit ideas.
 
-Photos are sent to Google Gemini to be identified. They are saved only on your computer, in `data/my_wardrobe/`, which git ignores. There are no accounts, so anyone using the same running copy shares one wardrobe. Set `FITFINDR_WARDROBE_DIR` to save it somewhere else.
+You can add many photos at once. Each is sent to Google Gemini to be identified.
+
+**Your wardrobe is private.** Each visitor gets their own folder for their photos. Nobody else using the site can see it, and it's deleted when they leave (or after 24 hours). Folders left behind by a crash are swept away when the app starts.
+
+To keep one wardrobe between runs on your own computer, set `FITFINDR_WARDROBE_DIR` to a folder, for example `data/my_wardrobe` (git ignores it). Everyone using that copy of the app then shares that one wardrobe, so don't set it on a public deployment.
 
 ### Wardrobe format
 
 `data/wardrobe_schema.json` defines how a user's existing wardrobe is represented. It includes:
 
 - `schema`: field definitions for a wardrobe item
-- `example_wardrobe`: a sample wardrobe with 10 items
+- `example_wardrobe`: a sample 13-piece wardrobe, each with a photo from the demo catalog (those 13 photos are kept out of the shop)
 - `empty_wardrobe`: a starting template for a new user
 
 ## What to Wear
@@ -116,6 +120,8 @@ python -m pytest
 
 ## Design
 
-The look is a thrift rack: quiet fixtures and label ink, so the color comes from the clothes. The wordmark is set like a woven garment label, and each listing's price hangs on a yellow tag. A piece without a photo is shown as a swatch of its own colors, with an outline of its kind of garment. Everything is in one typeface, [Archivo](https://fonts.google.com/specimen/Archivo), using its width axis.
+The look is a thrift rack, photographed: quiet fixtures and label ink, so the clothes carry the color. The header opens with a fan of real listings, each price on a yellow hang tag, the one loud element in the design. The wordmark is set like a woven garment label. Everything is in one typeface, [Archivo](https://fonts.google.com/specimen/Archivo), using its width axis: wide and heavy for headlines, normal for reading. A piece without a photo is shown as a swatch of its own colors, with an outline of its kind of garment.
 
-`theme.py` holds the Gradio theme and `assets/fitfindr.css` the styles. Gradio 6 takes both at launch, so run the app with `python app.py`, which passes them in. The app follows your system's light or dark mode.
+Design guidance came from Anthropic's [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design) skill, Vercel's [web interface guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines) and [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill): every text color passes WCAG AA contrast in light and dark mode, focus is always visible, touch targets are at least 44px, and motion stops when the system asks for reduced motion.
+
+`theme.py` holds the Gradio theme and `assets/fitfindr.css` the styles. Gradio 6 takes both at launch, so run the app with `python app.py`, which passes them in. Gradio scopes custom CSS to its own container, so rules inside `@media` blocks shouldn't start with `body` or `.gradio-container`. The app follows your system's light or dark mode.

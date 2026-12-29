@@ -1,105 +1,226 @@
 {
   "_description": "This file defines the wardrobe schema the agent will use. The 'example_wardrobe' shows a sample user's closet. the suggest_outfit tool should accept a wardrobe in this format.",
-
   "schema": {
     "items": [
       {
         "id": "string — unique identifier for this item",
         "name": "string — short description of the piece",
         "category": "string — one of: tops, bottoms, outerwear, shoes, accessories",
-        "colors": ["string — list of colors this item contains"],
-        "style_tags": ["string — list of style descriptors"],
+        "colors": [
+          "string — list of colors this item contains"
+        ],
+        "style_tags": [
+          "string — list of style descriptors"
+        ],
         "notes": "string (optional) — any notes about fit, how the user styles it, etc.",
-        "photo": "string (optional) — file name of the item's photo in the wardrobe folder"
+        "photo": "string (optional) — file name of the item's photo in the wardrobe folder",
+        "image": "string (optional) — path under data/ of a catalog photo, used by the example wardrobe"
       }
     ]
   },
-
   "example_wardrobe": {
     "items": [
       {
         "id": "w_001",
-        "name": "Baggy straight-leg jeans, dark wash",
+        "name": "Dark wash slim jeans",
         "category": "bottoms",
-        "colors": ["dark blue", "indigo"],
-        "style_tags": ["denim", "streetwear", "baggy"],
-        "notes": "High-waisted, sits above the hip"
+        "colors": [
+          "navy",
+          "dark blue"
+        ],
+        "style_tags": [
+          "denim",
+          "classic",
+          "everyday"
+        ],
+        "notes": "Slim through the leg, ends just above the shoe",
+        "image": "catalog/11334.jpg"
       },
       {
         "id": "w_002",
-        "name": "Wide-leg khaki trousers",
+        "name": "Beige chinos",
         "category": "bottoms",
-        "colors": ["khaki", "tan"],
-        "style_tags": ["earth tones", "minimal", "wide-leg"],
-        "notes": null
+        "colors": [
+          "beige"
+        ],
+        "style_tags": [
+          "classic",
+          "business casual",
+          "earth tones"
+        ],
+        "notes": "Straight leg, flat front",
+        "image": "catalog/16071.jpg"
       },
       {
         "id": "w_003",
-        "name": "White ribbed tank top",
+        "name": "White graphic tee",
         "category": "tops",
-        "colors": ["white"],
-        "style_tags": ["basics", "minimal", "fitted"],
-        "notes": "Goes with everything"
+        "colors": [
+          "white",
+          "black"
+        ],
+        "style_tags": [
+          "casual",
+          "everyday",
+          "minimal"
+        ],
+        "notes": "Small black print across the chest",
+        "image": "catalog/19627.jpg"
       },
       {
         "id": "w_004",
-        "name": "Oversized grey crewneck sweatshirt",
+        "name": "Grey pullover hoodie",
         "category": "tops",
-        "colors": ["grey", "charcoal"],
-        "style_tags": ["oversized", "basics", "cozy"],
-        "notes": "Really oversized — drops below the hip"
+        "colors": [
+          "heather grey"
+        ],
+        "style_tags": [
+          "cozy",
+          "athletic",
+          "layering"
+        ],
+        "image": "catalog/15600.jpg"
       },
       {
         "id": "w_005",
-        "name": "Black cropped zip hoodie",
+        "name": "Black and white striped polo",
         "category": "tops",
-        "colors": ["black"],
-        "style_tags": ["athletic", "streetwear", "cropped"],
-        "notes": null
+        "colors": [
+          "black",
+          "white"
+        ],
+        "style_tags": [
+          "preppy",
+          "casual",
+          "summer"
+        ],
+        "notes": "Bold horizontal stripes, white collar",
+        "image": "catalog/14943.jpg"
       },
       {
         "id": "w_006",
-        "name": "Vintage black denim jacket",
+        "name": "Black bomber jacket",
         "category": "outerwear",
-        "colors": ["black"],
-        "style_tags": ["denim", "vintage", "classic"],
-        "notes": "Slightly cropped"
+        "colors": [
+          "black"
+        ],
+        "style_tags": [
+          "streetwear",
+          "classic",
+          "layering"
+        ],
+        "notes": "Glossy finish, ribbed cuffs",
+        "image": "catalog/17911.jpg"
       },
       {
         "id": "w_007",
-        "name": "Chunky white sneakers",
+        "name": "White leather sneakers",
         "category": "shoes",
-        "colors": ["white"],
-        "style_tags": ["sneakers", "chunky", "streetwear"],
-        "notes": null
+        "colors": [
+          "white",
+          "black"
+        ],
+        "style_tags": [
+          "classic",
+          "minimal",
+          "everyday"
+        ],
+        "notes": "Low-top, black sole",
+        "image": "catalog/15246.jpg"
       },
       {
         "id": "w_008",
-        "name": "Black combat boots",
+        "name": "Brown suede chukkas",
         "category": "shoes",
-        "colors": ["black"],
-        "style_tags": ["boots", "grunge", "classic"],
-        "notes": "Lace-up, mid-ankle height"
+        "colors": [
+          "brown"
+        ],
+        "style_tags": [
+          "classic",
+          "earth tones",
+          "casual"
+        ],
+        "notes": "Ankle height, white sole",
+        "image": "catalog/15072.jpg"
       },
       {
         "id": "w_009",
         "name": "Brown leather belt",
         "category": "accessories",
-        "colors": ["brown"],
-        "style_tags": ["classic", "earth tones", "accessories"],
-        "notes": null
+        "colors": [
+          "brown",
+          "silver"
+        ],
+        "style_tags": [
+          "classic",
+          "earth tones"
+        ],
+        "image": "catalog/15938.jpg"
       },
       {
         "id": "w_010",
-        "name": "Black crossbody bag",
+        "name": "Aviator sunglasses",
         "category": "accessories",
-        "colors": ["black"],
-        "style_tags": ["minimal", "accessories", "everyday"],
-        "notes": null
+        "colors": [
+          "brown",
+          "gold"
+        ],
+        "style_tags": [
+          "classic",
+          "summer"
+        ],
+        "image": "catalog/16861.jpg"
+      },
+      {
+        "id": "w_011",
+        "name": "White slim-fit shirt",
+        "category": "tops",
+        "colors": [
+          "white"
+        ],
+        "style_tags": [
+          "classic",
+          "business casual",
+          "minimal"
+        ],
+        "notes": "Button-down, crisp cotton",
+        "image": "catalog/12170.jpg"
+      },
+      {
+        "id": "w_012",
+        "name": "Red check flannel shirt",
+        "category": "tops",
+        "colors": [
+          "red",
+          "black",
+          "white"
+        ],
+        "style_tags": [
+          "casual",
+          "layering",
+          "retro"
+        ],
+        "notes": "Roll-up sleeves",
+        "image": "catalog/19429.jpg"
+      },
+      {
+        "id": "w_013",
+        "name": "Navy zip-up knit",
+        "category": "outerwear",
+        "colors": [
+          "navy",
+          "white"
+        ],
+        "style_tags": [
+          "preppy",
+          "cozy",
+          "layering"
+        ],
+        "notes": "Full zip, ribbed collar",
+        "image": "catalog/15177.jpg"
       }
     ]
   },
-
   "empty_wardrobe": {
     "_note": "Use this as the starting template for a new user with no wardrobe entered yet.",
     "items": []
