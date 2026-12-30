@@ -8,6 +8,7 @@ import pytest
 import app
 import vision
 import wardrobe
+from utils.data_loader import get_demo_closet
 
 TEE = {"name": "Navy tee", "category": "tops", "colors": ["navy"], "style_tags": []}
 
@@ -76,4 +77,4 @@ def test_abandoned_folders_are_swept(folders):
 
 def test_example_wardrobe_uses_catalog_photos():
     html = app.closet_view(None, False)[3]
-    assert "Until you add your own" in html and html.count('<img src="data:image/jpeg;base64,') == 13
+    assert "Until you add your own" in html and html.count('<img src="gradio_api/file=') == len(get_demo_closet()["items"])

@@ -72,11 +72,14 @@ python scripts/build_catalog.py
 
 Each step is cached, so a rerun only downloads or describes what's missing. Each listing has `id`, `title`, `description`, `category`, `style_tags`, `size`, `condition`, `price`, `colors`, `brand`, `platform`, `image` and `source_id`.
 
-## Your Wardrobe
+## Your Closet
 
-In the **My wardrobe** tab, upload photos of your clothes. Gemini lists each piece it sees with a category, colors and style tags, and you can fix or remove anything it gets wrong. Choose **My wardrobe** under "Style with" to use your own clothes for outfit ideas.
+FitFindr styles with one closet at a time, and a banner always says which.
 
-You can add many photos at once. Each is sent to Google Gemini to be identified.
+- **The demo closet** is what visitors start with: all 390 pieces with photos, the 13-piece example wardrobe plus every item in the shop. Every feature works right away and has plenty to choose from.
+- **Your own closet:** in the **My closet** tab, upload photos of your clothes. Gemini lists each piece it sees with a category, colors and style tags, and you can fix or remove anything it gets wrong. As soon as you add clothes, FitFindr styles with yours instead, and you can switch back to the demo closet whenever you like.
+
+You can add up to 8 photos at a time. Each is sent to Google Gemini to be identified.
 
 **Your wardrobe is private.** Each visitor gets their own folder for their photos. Nobody else using the site can see it, and it's deleted when they leave (or after 24 hours). Folders left behind by a crash are swept away when the app starts.
 
@@ -127,6 +130,7 @@ python -m pytest
 
 1. User describes what they're looking for in natural language
 2. The agent uses semantic search (sentence-transformers + Pinecone) to find matching listings
+   - The listings are embedded only once. Pinecone keeps a fingerprint of what the index was built from, and at startup the app embeds again only if the listings or the model have changed. Set `FITFINDR_REINDEX=1` to rebuild anyway.
 3. On request, it pairs finds with the user's wardrobe for outfit suggestions (via Gemini)
 4. It can generate shareable social media captions for the styled outfit
 

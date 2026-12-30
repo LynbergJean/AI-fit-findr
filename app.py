@@ -24,6 +24,7 @@ import gradio as gr
 
 from agent import run_agent
 from cards import (
+    CATALOG_DIR,
     FOOTER,
     closet_banner,
     empty_state,
@@ -50,7 +51,7 @@ from guard import (
 )
 from stylist import CREATIVITY, DEFAULT_CREATIVITY, check_new_item, match_inspiration, outfits_for_occasion
 from theme import launch_kwargs
-from utils.data_loader import get_example_wardrobe, load_listings
+from utils.data_loader import get_demo_closet, load_listings
 from vision import CATEGORIES, open_photo
 from wardrobe import (
     PRIVATE_MAX_AGE,
@@ -105,8 +106,8 @@ def initialize():
     if swept:
         print(f"Removed {swept} abandoned private wardrobes")
     try:
-        count = build_index()
-        print(f"✓ Pinecone index ready ({count} listings)")
+        count, embedded = build_index()
+        print(f"✓ Pinecone index ready ({count} listings{', embedded just now' if embedded else ', unchanged'})")
     except Exception as e:
         print(f"Index build failed: {e}. Search may not work.")
 
@@ -123,7 +124,7 @@ def current_closet(folder: str | None, use_demo: bool = False) -> tuple[dict, bo
     own = own_closet(folder)
     if own["items"] and not use_demo:
         return own, False
-    return get_example_wardrobe(), True
+    return get_demo_closet(), True
 
 
 @contextmanager
@@ -212,7 +213,7 @@ def closet_view(folder: str | None, use_demo: bool, selected: str | None = None)
         selected = None
     return (
         closet_banner(count, is_demo), add, switch,
-        wardrobe_html(own, get_example_wardrobe()), gr.update(choices=choices, value=selected),
+        wardrobe_html(own, get_demo_closet()), gr.update(choices=choices, value=selected),
     )
 
 
@@ -522,4 +523,5 @@ if __name__ == "__main__":
     initialize()
     demo = build_interface()
     demo.queue(default_concurrency_limit=4, max_size=40)
-    demo.launch(max_file_size=MAX_FILE_SIZE, **launch_kwargs())
+    # The catalog photos are served as files; nothing else on disk is
+    demo.launch(max_file_size=MAX_FILE_SIZE, allowed_paths=[CATALOG_DIR], **launch_kwargs())

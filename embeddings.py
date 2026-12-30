@@ -5,8 +5,9 @@ Manages the Pinecone vector index for semantic search over listings.
 Embeds listing text using sentence-transformers and upserts to Pinecone.
 """
 
-import os
+import hashlib
 import json
+import os
 
 from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
@@ -20,6 +21,10 @@ MODEL_NAME = "all-MiniLM-L6-v2"
 INDEX_NAME = "fitfindr-listings"
 DIMENSION = 384  # MiniLM-L6-v2 output dimension
 UPSERT_BATCH = 100
+
+# Where the index records what it was built from (see build_index)
+META_NAMESPACE = "fitfindr-meta"
+FINGERPRINT_ID = "listings-fingerprint"
 
 _model = None
 _index = None
@@ -65,35 +70,68 @@ def _listing_to_text(listing: dict) -> str:
     )
 
 
-def build_index():
-    """Embed all listings and upsert to Pinecone. Idempotent."""
-    model = _get_model()
+def _metadata(listing: dict) -> dict:
+    return {
+        "title": listing["title"],
+        "price": listing["price"],
+        "size": listing["size"],
+        "category": listing["category"],
+        "json": json.dumps(listing),
+    }
+
+
+def fingerprint(listings: list[dict]) -> str:
+    """A hash of everything that goes into the index: the model, each listing's text and metadata."""
+    source = [MODEL_NAME] + [[l["id"], _listing_to_text(l), _metadata(l)] for l in listings]
+    return hashlib.sha256(json.dumps(source, sort_keys=True).encode()).hexdigest()
+
+
+def _stored_fingerprint(index) -> str | None:
+    try:
+        found = index.fetch(ids=[FINGERPRINT_ID], namespace=META_NAMESPACE).vectors
+        return (found[FINGERPRINT_ID].metadata or {}).get("hash") if FINGERPRINT_ID in found else None
+    except Exception:  # no record yet, or the index can't say: rebuild to be safe
+        return None
+
+
+def _store_fingerprint(index, value: str) -> None:
+    # Pinecone needs a vector, and cosine can't use all zeros. It lives in its own
+    # namespace, so searches (in the default namespace) never see it.
+    placeholder = [1.0] + [0.0] * (DIMENSION - 1)
+    index.upsert(vectors=[{"id": FINGERPRINT_ID, "values": placeholder, "metadata": {"hash": value}}],
+                 namespace=META_NAMESPACE)
+
+
+def build_index(force: bool = False) -> tuple[int, bool]:
+    """
+    Make sure Pinecone holds every listing. The listings are embedded only when
+    they, or the model, have changed since the last build: the index keeps a
+    fingerprint of what it was built from. Set FITFINDR_REINDEX=1, or pass
+    force, to rebuild anyway.
+
+    Returns (number of listings, whether they were embedded this time).
+    """
     index = _get_index()
     listings = load_listings()
+    current = fingerprint(listings)
+    force = force or os.environ.get("FITFINDR_REINDEX") == "1"
+    if not force and _stored_fingerprint(index) == current:
+        return len(listings), False
 
-    texts = [_listing_to_text(l) for l in listings]
-    embeddings = model.encode(texts).tolist()
-
-    vectors = []
-    for listing, embedding in zip(listings, embeddings):
-        vectors.append({
-            "id": listing["id"],
-            "values": embedding,
-            "metadata": {
-                "title": listing["title"],
-                "price": listing["price"],
-                "size": listing["size"],
-                "category": listing["category"],
-                "json": json.dumps(listing),
-            },
-        })
+    model = _get_model()
+    embeddings = model.encode([_listing_to_text(l) for l in listings]).tolist()
+    vectors = [
+        {"id": listing["id"], "values": embedding, "metadata": _metadata(listing)}
+        for listing, embedding in zip(listings, embeddings)
+    ]
 
     # Pinecone caps one request at 2 MB, so send the vectors in batches
     for start in range(0, len(vectors), UPSERT_BATCH):
         index.upsert(vectors=vectors[start:start + UPSERT_BATCH])
 
     _remove_stale(index, {v["id"] for v in vectors})
-    return len(vectors)
+    _store_fingerprint(index, current)  # last, so a build that fails partway runs again
+    return len(vectors), True
 
 
 def _remove_stale(index, current_ids: set[str]) -> None:

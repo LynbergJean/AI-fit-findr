@@ -44,6 +44,9 @@ def suggest_outfit(new_item: dict, wardrobe: dict, creativity: int = DEFAULT_CRE
         f"Style: {', '.join(new_item['style_tags'])})"
     )
 
+    # The demo closet holds the shop's pieces too; don't pair an item with itself
+    wardrobe = {"items": [i for i in wardrobe.get("items") or [] if not new_item.get("id") or i.get("id") != new_item["id"]]}
+
     if not wardrobe.get("items"):
         prompt = (
             f"I'm considering buying this secondhand item:\n{item_desc}\n\n"

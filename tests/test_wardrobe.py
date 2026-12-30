@@ -10,6 +10,7 @@ import cards
 import llm
 import vision
 import wardrobe
+from utils.data_loader import get_demo_closet
 
 SHIRT = {
     "name": "Navy tee", "category": "Tops", "colors": ["navy"], "style_tags": ["basics"],
@@ -97,7 +98,8 @@ def test_chat_follows_the_closet_in_use(monkeypatch, sees, photo, wardrobe_dir):
     wardrobe.add_photo(photo, wardrobe_dir)
     app.respond("hi", [], 3, state, wardrobe_dir)  # their own closet
     app.respond("hi", [], 3, state, wardrobe_dir, True)  # chose the demo
-    assert seen == [13, 1, 13]
+    demo = len(get_demo_closet()["items"])
+    assert seen == [demo, 1, demo]
 
 
 def test_cards_escape_item_names():

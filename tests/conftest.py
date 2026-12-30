@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # The real module downloads a model and needs a Pinecone key.
 embeddings = types.ModuleType("embeddings")
 embeddings.semantic_search = lambda **kwargs: []
-embeddings.build_index = lambda: 0
+embeddings.build_index = lambda force=False: (0, False)
 sys.modules["embeddings"] = embeddings
 
 

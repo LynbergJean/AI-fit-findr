@@ -40,12 +40,15 @@ def test_every_listing_is_complete(listing):
 
 def test_listing_card_shows_the_photo_instead_of_a_swatch():
     html = cards.listing_card(LISTINGS[0])
-    assert '<img src="data:image/jpeg;base64,' in html and "ff-swatch" not in html and "ff-tag" in html
+    assert '<img src="gradio_api/file=' in html and "ff-swatch" not in html and "ff-tag" in html
+    # Served from the catalog folder, which is the only folder the app shares
+    assert cards.CATALOG_DIR in cards._listing_photo(LISTINGS[0]).replace("%20", " ")
 
 
 def test_photo_paths_stay_inside_the_data_folder():
     assert cards._listing_photo({"image": "../../README.md"}) is None
     assert cards._listing_photo({"image": "catalog/missing.jpg"}) is None
+    assert cards._listing_photo({"image": "wardrobe_schema.json"}) is None  # in data/, but not the catalog
 
 
 def test_old_listings_are_removed_from_the_index():

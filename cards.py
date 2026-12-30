@@ -15,8 +15,11 @@ import os
 import re
 from functools import lru_cache
 from html import escape
+from urllib.parse import quote
 
 from PIL import Image
+
+from utils.data_loader import get_demo_closet
 
 
 THUMB_SIDE = 400
@@ -129,20 +132,21 @@ def photo_data_uri(photo: Image.Image) -> str:
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-@lru_cache(maxsize=1024)
-def _file_data_uri(path: str, _modified: float) -> str:
-    """A catalog photo (already a small JPEG) as a data URI."""
-    with open(path, "rb") as f:
-        return "data:image/jpeg;base64," + base64.b64encode(f.read()).decode()
+CATALOG_DIR = os.path.join(DATA_DIR, "catalog")
 
 
 def _listing_photo(listing: dict) -> str | None:
+    """
+    The URL of a catalog photo. The app serves the catalog folder as files
+    (see allowed_paths in app.py), so the page loads each photo once and
+    only when it's shown, however many there are.
+    """
     if not listing.get("image"):
         return None
     path = os.path.normpath(os.path.join(DATA_DIR, listing["image"]))
-    if not path.startswith(DATA_DIR + os.sep) or not os.path.exists(path):
+    if not path.startswith(CATALOG_DIR + os.sep) or not os.path.exists(path):
         return None
-    return _file_data_uri(path, os.path.getmtime(path))
+    return "gradio_api/file=" + quote(path)
 
 
 def _picture(item: dict) -> str:
@@ -288,6 +292,7 @@ def _pieces(count: int) -> str:
 
 def closet_banner(own_count: int, is_demo: bool) -> str:
     """Whose clothes FitFindr is styling with right now."""
+    demo_count = len(get_demo_closet()["items"])
     if not is_demo:
         badge, title = '<span class="ff-closet-badge ff-closet-badge--yours">Your closet</span>', "Styling with your clothes"
         body = f"{_pieces(own_count)} from your photos. Only you can see them."
@@ -296,7 +301,10 @@ def closet_banner(own_count: int, is_demo: bool) -> str:
         body = f"Your own closet has {_pieces(own_count)}. Switch back whenever you like."
     else:
         badge, title = '<span class="ff-closet-badge">Demo closet</span>', "You’re trying FitFindr with a demo closet"
-        body = "13 sample pieces, so every feature works right away. Add photos of your own clothes to style with them instead."
+        body = (
+            f"{demo_count} sample pieces from the shop, so every feature works right away. "
+            "Add photos of your own clothes to style with them instead."
+        )
     return (
         f'<div class="ff-closet" aria-live="polite">{badge}'
         f'<div><p class="ff-closet-title">{title}</p><p class="ff-closet-body">{body}</p></div></div>'

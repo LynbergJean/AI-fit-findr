@@ -6,6 +6,7 @@ the files each time.
 
 import json
 import os
+from functools import lru_cache
 from typing import Optional
 
 # Resolve the path to the data directory relative to this file
@@ -59,6 +60,34 @@ def get_example_wardrobe() -> dict:
     """
     schema = load_wardrobe_schema()
     return schema["example_wardrobe"]
+
+
+@lru_cache(maxsize=1)
+def _demo_items() -> tuple[dict, ...]:
+    items = list(get_example_wardrobe()["items"])
+    seen = {item.get("image") for item in items}
+    for listing in load_listings():
+        if listing.get("image") in seen:
+            continue
+        items.append({
+            "id": listing["id"],
+            # Titles end in " — Color"; the colors are listed on their own
+            "name": listing["title"].split(" — ")[0],
+            "category": listing["category"],
+            "colors": listing.get("colors") or [],
+            "style_tags": listing.get("style_tags") or [],
+            "image": listing["image"],
+        })
+    return tuple(items)
+
+
+def get_demo_closet() -> dict:
+    """
+    The closet visitors try FitFindr with before adding their own clothes:
+    the example wardrobe plus every piece in the demo catalog, so there's
+    plenty to style with. Each call returns a new list of the same items.
+    """
+    return {"items": list(_demo_items())}
 
 
 def get_empty_wardrobe() -> dict:

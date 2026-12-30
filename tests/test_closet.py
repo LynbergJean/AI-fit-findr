@@ -5,6 +5,9 @@ import pytest
 import app
 import vision
 import wardrobe
+from utils.data_loader import get_demo_closet
+
+DEMO = len(get_demo_closet()["items"])
 
 TEE = {"name": "Navy tee", "category": "tops", "colors": ["navy"], "style_tags": []}
 
@@ -24,9 +27,9 @@ def _view(folder, use_demo):
 
 def test_new_visitors_start_on_the_demo_closet(wardrobe_dir):
     banner, add, switch, _ = _view(wardrobe_dir, False)
-    assert "demo closet" in banner and "13 sample pieces" in banner
+    assert "demo closet" in banner and f"{DEMO} sample pieces" in banner
     assert add["value"] == "Add my clothes" and switch["visible"] is False
-    assert app.current_closet(wardrobe_dir) == (app.get_example_wardrobe(), True)
+    assert app.current_closet(wardrobe_dir) == (get_demo_closet(), True)
 
 
 def test_adding_clothes_switches_to_your_closet(own):
@@ -45,7 +48,7 @@ def test_switching_goes_back_and_forth(own):
 
 def test_switch_does_nothing_without_your_own_clothes(wardrobe_dir):
     use_demo, banner, *_ = app.on_switch(wardrobe_dir, False)
-    assert use_demo is False and "13 sample pieces" in banner
+    assert use_demo is False and f"{DEMO} sample pieces" in banner
 
 
 def test_results_say_which_closet_they_used(own, monkeypatch):
@@ -53,7 +56,7 @@ def test_results_say_which_closet_they_used(own, monkeypatch):
     reply = {"outfits": [], "missing": "Shoes to go with it"}  # a one-piece closet can't make a whole outfit
     monkeypatch.setattr(stylist, "ask_json", lambda parts, temperature=0.7: reply)
     assert "Made from your closet (1 piece)" in app.on_occasion("brunch", 3, own)
-    assert "Made from the demo closet (13 pieces)" in app.on_occasion("brunch", 3, own, True)
+    assert f"Made from the demo closet ({DEMO} pieces)" in app.on_occasion("brunch", 3, own, True)
 
 
 def test_add_my_clothes_opens_the_closet_tab():
