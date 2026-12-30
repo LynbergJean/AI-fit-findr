@@ -26,3 +26,11 @@ def photo(tmp_path):
     path = tmp_path / "closet.png"
     Image.new("RGB", (400, 200), "navy").save(path)
     return str(path)
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits(monkeypatch):
+    """Each test starts with no Gemini requests counted."""
+    import app
+    from guard import DAILY_LIMIT, VISITOR_LIMIT, VISITOR_WINDOW, RateLimiter
+    monkeypatch.setattr(app, "limiter", RateLimiter(VISITOR_LIMIT, VISITOR_WINDOW, DAILY_LIMIT))

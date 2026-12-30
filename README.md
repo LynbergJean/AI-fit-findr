@@ -17,6 +17,7 @@ Fit-Findr/
 ├── assets/fitfindr.css        # Styles for the app and its result cards
 ├── cards.py                   # Result cards: clothing tiles, listings, outfits
 ├── embeddings.py              # Pinecone vector index + semantic search
+├── guard.py                   # Limits: input length, uploads, Gemini requests
 ├── llm.py                     # Shared Gemini setup
 ├── stylist.py                 # Styling ideas from owned clothes
 ├── theme.py                   # Gradio theme, fonts and colors
@@ -104,6 +105,17 @@ In the **Match a look** tab, upload a photo of an outfit you like. Each piece in
 ## Creativity
 
 The **Creativity** slider applies to every outfit idea, in the tabs and the chat. 1 keeps to safe, classic combinations and 5 goes for bold, unexpected ones. It never changes the dress code for an occasion or the verdict on a new item.
+
+## Limits
+
+FitFindr only helps with clothes. The chat politely turns down other questions, and the What to wear and Check an item tabs refuse text that isn't an occasion or a piece of clothing. Text typed into the app is treated as a request, never as new instructions for the model.
+
+To keep a public copy cheap, `guard.py` limits:
+
+- messages to 500 characters, and occasions and item descriptions to 200
+- uploads to 8 photos at a time, 10 MB each, and a closet to 60 pieces
+- each visitor to 30 Gemini requests in 10 minutes (`FITFINDR_VISITOR_LIMIT`), and everyone together to 1,500 a day (`FITFINDR_DAILY_LIMIT`); each photo added counts as one
+- the chat to its latest 20 messages when it goes back to the model
 
 ## Tests
 
