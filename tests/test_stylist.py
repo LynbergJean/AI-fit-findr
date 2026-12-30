@@ -46,7 +46,9 @@ def test_occasion_uses_only_owned_items(replies):
     assert names(result["outfits"][0]["items"]) == [
         "White graphic tee", "Dark wash slim jeans",
     ]
-    prompt = sent[0]["parts"][0]
+    check, styling = sent  # first: is it an occasion? then the outfits
+    assert check["temperature"] == 0 and "brunch" in check["parts"][0] and "Aviator" not in check["parts"][0]
+    prompt = styling["parts"][0]
     assert "brunch" in prompt and "10. Aviator sunglasses" in prompt
 
 
@@ -113,7 +115,7 @@ def test_creativity_changes_prompt_and_temperature(replies):
     app.on_occasion("brunch", 5)
     app.on_check_item(None, "loafers", 5)
 
-    safe, bold, check = sent
+    _, safe, _, bold, check = sent  # each occasion is checked first, always at temperature 0
     assert safe["temperature"] < bold["temperature"] == check["temperature"]
     assert stylist.CREATIVITY[1][1] in safe["parts"][0]
     assert stylist.CREATIVITY[5][1] in bold["parts"][0]

@@ -2,6 +2,8 @@
 
 A secondhand fashion shopping assistant powered by semantic search and LLM-based styling. Find thrifted clothing, get outfit suggestions, and generate shareable fit cards — all through a conversational interface.
 
+**Live demo:** https://fitfindr.13-219-149-188.sslip.io
+
 ## Project Structure
 
 ```
@@ -14,6 +16,7 @@ Fit-Findr/
 │   └── data_loader.py         # Helper functions for loading data
 ├── agent.py                   # ReAct-style conversational agent
 ├── app.py                     # Gradio app: layout and event handlers
+├── Dockerfile                 # Container image for deploying the app
 ├── assets/fitfindr.css        # Styles for the app and its result cards
 ├── cards.py                   # Result cards: clothing tiles, listings, outfits
 ├── embeddings.py              # Pinecone vector index + semantic search
@@ -119,6 +122,15 @@ To keep a public copy cheap, `guard.py` limits:
 - uploads to 8 photos at a time, 10 MB each, and a closet to 60 pieces
 - each visitor to 30 Gemini requests in 10 minutes (`FITFINDR_VISITOR_LIMIT`), and everyone together to 1,500 a day (`FITFINDR_DAILY_LIMIT`); each photo added counts as one
 - the chat to its latest 20 messages when it goes back to the model
+
+## Docker
+
+```bash
+docker build -t fitfindr .
+docker run -p 7860:7860 --env-file .env fitfindr
+```
+
+The image has the CPU build of PyTorch and the search model already downloaded, and runs as a non-root user. The API keys come from `--env-file` when the container starts; `.dockerignore` keeps `.env` out of the image.
 
 ## Tests
 
