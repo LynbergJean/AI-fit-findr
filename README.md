@@ -2,6 +2,8 @@
 
 A secondhand fashion shopping assistant powered by semantic search and LLM-based styling. Find thrifted clothing, get outfit suggestions, and generate shareable fit cards — all through a conversational interface.
 
+**Live demo:** https://fitfindr.13-219-149-188.sslip.io
+
 ## Project Structure
 
 ```
