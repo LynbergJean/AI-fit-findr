@@ -10,6 +10,9 @@ always says which one is in use. Each visitor's own closet is a private folder,
 deleted when they leave (see wardrobe.py). Set FITFINDR_WARDROBE_DIR to keep one
 shared closet instead.
 
+Every request that reaches Gemini goes through guard.py first: text has a
+length limit, and each visitor, and everyone together, a request limit.
+
 Run with:
     python app.py
 """
@@ -34,6 +37,17 @@ from cards import (
     wardrobe_html,
 )
 from embeddings import build_index
+from guard import (
+    MAX_CHAT_CHARS,
+    MAX_CLOSET_ITEMS,
+    MAX_FILE_SIZE,
+    MAX_HISTORY_MESSAGES,
+    MAX_PHOTOS_PER_UPLOAD,
+    MAX_SHORT_CHARS,
+    check_text,
+    limiter,
+    visitor_id,
+)
 from stylist import CREATIVITY, DEFAULT_CREATIVITY, check_new_item, match_inspiration, outfits_for_occasion
 from theme import launch_kwargs
 from utils.data_loader import get_example_wardrobe, load_listings
@@ -123,14 +137,25 @@ def show_errors():
         raise gr.Error(str(e)) from e
 
 
+def allow(request: gr.Request | None, cost: int = 1) -> None:
+    """Count a request to Gemini for this visitor, or stop it if they're over a limit."""
+    limiter.take(visitor_id(request), cost)
+
+
 def _with_source(html: str, closet: dict, is_demo: bool) -> str:
     return source_note(is_demo, len(closet["items"])) + html
 
 
 # ── What to wear tab ──────────────────────────────────────────────────────────
 
-def on_occasion(occasion: str, creativity: int, folder: str | None = None, use_demo: bool = False) -> str:
+def on_occasion(
+    occasion: str, creativity: int, folder: str | None = None, use_demo: bool = False,
+    request: gr.Request = None,
+) -> str:
     with show_errors():
+        occasion = check_text(occasion, MAX_SHORT_CHARS, "occasion")
+        if occasion:
+            allow(request)
         closet, is_demo = current_closet(folder, use_demo)
         return _with_source(occasion_html(outfits_for_occasion(closet, occasion, creativity)), closet, is_demo)
 
@@ -139,10 +164,14 @@ def on_occasion(occasion: str, creativity: int, folder: str | None = None, use_d
 
 def on_check_item(
     photo_path: str | None, description: str, creativity: int, folder: str | None = None, use_demo: bool = False,
+    request: gr.Request = None,
 ) -> str:
     with show_errors():
+        description = check_text(description, MAX_SHORT_CHARS, "description")
         closet, is_demo = current_closet(folder, use_demo)
         photo = open_photo(photo_path) if photo_path else None
+        if photo is not None or description:
+            allow(request)
         result = check_new_item(closet, photo, description, creativity)
         html = new_item_html(result, photo_data_uri(photo) if photo is not None else None)
         return _with_source(html, closet, is_demo)
@@ -150,12 +179,17 @@ def on_check_item(
 
 # ── Match a look tab ──────────────────────────────────────────────────────────
 
-def on_match_look(photo_path: str | None, creativity: int, folder: str | None = None, use_demo: bool = False) -> str:
+def on_match_look(
+    photo_path: str | None, creativity: int, folder: str | None = None, use_demo: bool = False,
+    request: gr.Request = None,
+) -> str:
     if not photo_path:
         raise gr.Error("Add a photo of the look first.")
     with show_errors():
         closet, is_demo = current_closet(folder, use_demo)
-        result = match_inspiration(closet, open_photo(photo_path), creativity)
+        photo = open_photo(photo_path)
+        allow(request)
+        result = match_inspiration(closet, photo, creativity)
         return _with_source(inspiration_html(result), closet, is_demo)
 
 
@@ -195,13 +229,24 @@ def on_switch(folder: str | None, use_demo: bool):
     return (use_demo, *closet_view(folder, use_demo))
 
 
-def on_add_photos(paths: list[str] | None, folder: str | None, progress=gr.Progress()):
+def on_add_photos(
+    paths: list[str] | None, folder: str | None, request: gr.Request = None, progress=gr.Progress(),
+):
     if not paths:
         raise gr.Error("Choose at least one photo first.")
     if not folder:
         raise gr.Error("Reload the page and try again.")
+    if len(paths) > MAX_PHOTOS_PER_UPLOAD:
+        raise gr.Error(f"Add up to {MAX_PHOTOS_PER_UPLOAD} photos at a time.")
+    if len(own_closet(folder)["items"]) >= MAX_CLOSET_ITEMS:
+        raise gr.Error(f"Your closet is full ({MAX_CLOSET_ITEMS} pieces). Remove some to add more.")
+    with show_errors():
+        allow(request, cost=len(paths))
     added, problems = [], []
     for path in progress.tqdm(paths, desc="Looking at your photos…"):
+        if len(own_closet(folder)["items"]) >= MAX_CLOSET_ITEMS:
+            problems.append(f"- **{os.path.basename(path)}**: your closet is full ({MAX_CLOSET_ITEMS} pieces)")
+            continue
         try:
             added += add_photo(path, folder)
         except Exception as e:  # keep going, so one bad photo doesn't lose the rest
@@ -249,22 +294,28 @@ def go_to_closet():
 
 def respond(
     user_message: str, chat_history: list, creativity: int, agent_state: dict,
-    folder: str | None = None, use_demo: bool = False,
+    folder: str | None = None, use_demo: bool = False, request: gr.Request = None,
 ):
     """Handle a user message and return the updated chat, plus the latest finds."""
-    if not user_message.strip():
+    with show_errors():
+        user_message = check_text(user_message, MAX_CHAT_CHARS, "message")
+    if not user_message:
         return "", chat_history, agent_state, finds_html(agent_state.get("last_search_results"))
+    with show_errors():
+        allow(request)
 
     # Read it every time, so newly added clothes and a switch of closet both count
     agent_state["wardrobe"], _ = current_closet(folder, use_demo)
     agent_state["creativity"] = creativity
 
-    conversation_history = agent_state.get("conversation_history", [])
-    response, conversation_history, agent_state = run_agent(
-        user_message=user_message,
-        conversation_history=conversation_history,
-        state=agent_state,
-    )
+    # Only the latest messages go back to the model, so a long chat stays cheap
+    conversation_history = agent_state.get("conversation_history", [])[-MAX_HISTORY_MESSAGES:]
+    with show_errors():
+        response, conversation_history, agent_state = run_agent(
+            user_message=user_message,
+            conversation_history=conversation_history,
+            state=agent_state,
+        )
     agent_state["conversation_history"] = conversation_history
 
     chat_history = chat_history + [
@@ -323,6 +374,7 @@ def build_interface():
                             label="Message",
                             show_label=False,
                             placeholder="Find me a hoodie under $30…",
+                            max_length=MAX_CHAT_CHARS,
                             submit_btn="Send",
                             elem_id="ff-message",
                         )
@@ -336,6 +388,7 @@ def build_interface():
                             occasion = gr.Textbox(
                                 label="What’s the occasion?",
                                 placeholder="Outdoor wedding in October, semi-formal…",
+                                max_length=MAX_SHORT_CHARS,
                                 lines=2,
                             )
                             occasion_btn = gr.Button("Get outfit ideas", variant="primary")
@@ -359,6 +412,7 @@ def build_interface():
                             new_description = gr.Textbox(
                                 label="Or describe it (you can do both)",
                                 placeholder="Burgundy suede loafers…",
+                                max_length=MAX_SHORT_CHARS,
                                 lines=2,
                             )
                             check_btn = gr.Button("Will it pair well?", variant="primary")
@@ -467,4 +521,5 @@ def build_interface():
 if __name__ == "__main__":
     initialize()
     demo = build_interface()
-    demo.launch(**launch_kwargs())
+    demo.queue(default_concurrency_limit=4, max_size=40)
+    demo.launch(max_file_size=MAX_FILE_SIZE, **launch_kwargs())
