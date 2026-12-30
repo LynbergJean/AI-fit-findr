@@ -12,7 +12,7 @@ import re
 from llm import get_model
 from stylist import DEFAULT_CREATIVITY, check_new_item, outfits_for_occasion
 from tools import search_listings, suggest_outfit, create_fit_card
-from utils.data_loader import get_example_wardrobe
+from utils.data_loader import get_demo_closet
 
 SYSTEM_PROMPT = """You are FitFindr, a secondhand fashion shopping assistant. You help users find thrifted clothing and style outfits.
 
@@ -127,7 +127,7 @@ def _execute_tool(tool_name: str, args: dict, state: dict) -> str:
                 return "No search results available. Run search_listings first."
 
             item = results[idx]
-            wardrobe = state.get("wardrobe", get_example_wardrobe())
+            wardrobe = state.get("wardrobe", get_demo_closet())
             suggestion = suggest_outfit(new_item=item, wardrobe=wardrobe, creativity=creativity)
             state["last_outfit_suggestion"] = suggestion
             state["last_styled_item"] = item
@@ -230,7 +230,7 @@ def run_agent(user_message: str, conversation_history: list[dict], state: dict) 
 
 if __name__ == "__main__":
     history = []
-    state = {"wardrobe": get_example_wardrobe()}
+    state = {"wardrobe": get_demo_closet()}
 
     print("FitFindr Agent (type 'quit' to exit)\n")
     while True:
